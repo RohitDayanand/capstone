@@ -10,7 +10,7 @@ wheels/
 .venv
 
 # Local copy of the fight video (download via README)
-media/
+/media/
 # Stray venv
 init/
 
