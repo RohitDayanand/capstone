@@ -311,7 +311,7 @@ app = FastAPI(lifespan=lifespan)
 async def no_cache_pages(request, call_next):
     # Pages and scripts are tiny; always revalidate so edits show up on refresh.
     resp = await call_next(request)
-    if not request.url.path.startswith("/media"):
+    if "/media" not in request.url.path:
         resp.headers["Cache-Control"] = "no-cache"
     return resp
 
@@ -319,6 +319,8 @@ async def no_cache_pages(request, call_next):
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 (ROOT / "media").mkdir(exist_ok=True)
 app.mount("/media", StaticFiles(directory=ROOT / "media"), name="media")
+# Scripted football (soccer) walkthrough for presentations: /football/ (add ?t=21 to jump to a moment).
+app.mount("/football", StaticFiles(directory=ROOT / "football-demo", html=True), name="football")
 
 
 @app.get("/")
