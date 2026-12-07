@@ -71,7 +71,7 @@ const store = {
   set: (v) => { try { v ? localStorage.setItem(TOKEN_KEY, v) : localStorage.removeItem(TOKEN_KEY); } catch {} },
 };
 let token = store.get();
-let S = null, view = "connecting", stake = 50, signingIn = false;
+let S = null, view = "connecting", signingIn = false;
 let tLocal = { t: 0, at: performance.now(), playing: false };
 
 const sock = connect("/ws/play", {
@@ -102,20 +102,16 @@ function render(force) {
   if (view === "join" && !S) return renderJoin();
   if (!S) { app.innerHTML = '<div class="wait"><div class="spinner"></div></div>'; return; }
   const me = S.me, m = current(), t = now();
-  const call = captionAt(t, 1)[0] || "";
-  const sig = [m && m.id, m && m.status, m && m.my_bet && m.my_bet.stake, me.balance, stake, S.rank,
-               m && m.status === "open" ? Math.floor(t * 4) : 0, call].join("|");
+  const sig = [m && m.id, m && m.status, m && !!m.my_bet, me.balance, S.rank,
+               m && m.status === "open" ? Math.floor(t) : 0].join("|");
   if (!force && sig === lastSig) return;
   lastSig = sig;
 
-  const head = `<div class="app"><span class="brand"><img src="/static/nbc-peacock.svg" alt=""><span>Watch Party</span></span><span class="bal">${pts(me.balance)}</span></div>
-    <div class="call"><b>● LIVE</b><span>${esc(call || "Listening for the call…")}</span></div>`;
+  const head = `<div class="app"><span class="brand"><img src="/static/nbc-peacock.svg" alt=""><span>Watch Party</span></span><span class="bal">${pts(me.balance)}</span></div>`;
   if (!m) return (app.innerHTML = head + waitingHTML(me));
-  if (m.status === "open" && !m.my_bet) return (app.innerHTML = head + betHTML(m, me, t));
+  if (m.status === "open" && !m.my_bet) return (app.innerHTML = head + betHTML(m, t));
   if (m.status === "open" || m.status === "locked") return (app.innerHTML = head + placedHTML(m, t));
-  const next = S.markets.find((x) => x.status === "upcoming");
-  app.innerHTML = head + resultHTML(m) + leaderboardHTML(me)
-    + prizesHTML() + `<p class="note">${next ? "Next prediction opens before the next big play." : "That was the last prediction. Final standings are on the big screen."}</p>`;
+  app.innerHTML = head + resultHTML(m) + rankHTML(me);
 }
 
 function renderJoin() {
@@ -125,12 +121,12 @@ function renderJoin() {
       <form class="card" id="joinForm">
         <label for="pin" style="margin-top:0">Party code</label>
         <input id="pin" inputmode="numeric" autocomplete="off" maxlength="6" value="${esc(params.get("pin") || "")}" required>
-        <label for="name">Pick your name</label>
-        <div style="display:flex;gap:6px"><input id="name" maxlength="24" autocomplete="nickname" placeholder="Type a name" required>
-          <button type="button" class="btn" id="reroll" title="Suggest a random name" style="padding:0 12px;white-space:nowrap">🎲 Random</button></div>
+        <label for="name">Your full name</label>
+        <div style="display:flex;gap:6px"><input id="name" maxlength="32" autocomplete="name" autocapitalize="words" placeholder="First and last name" required>
+          <button type="button" class="btn" id="reroll" title="Suggest a random full name" style="padding:0 12px;white-space:nowrap">🎲 Random</button></div>
         <p class="note" style="text-align:left;margin-top:6px">This is the name everyone sees on the big screen.</p>
         <button class="btn primary block" id="goBtn" style="margin-top:18px">Join the party</button>
-        <p class="note" style="margin-top:10px">Free to play. Everyone starts with 1,000 points. Top fans win prizes from our sponsors.</p>
+        <p class="note" style="margin-top:10px">Free to play. Correct calls earn points, wrong calls cost nothing.</p>
       </form>`;
     document.getElementById(params.get("pin") ? "name" : "pin").focus();
     document.getElementById("reroll").onclick = () => { document.getElementById("name").value = randomFan(); };
@@ -146,80 +142,63 @@ function renderJoin() {
 
 // Random fan names: no email or account needed.
 function randomFan() {
-  const a = ["Blitz", "Gridiron", "Red Zone", "Hail Mary", "Two-Minute", "Fourth Down", "Pick Six", "End Zone", "Sideline", "Shotgun"];
-  const b = ["Falcon", "Comet", "Rocket", "Wolf", "Maverick", "Lightning", "Bear", "Hawk", "Bolt", "Ace"];
+  const first = ["Jordan", "Maya", "Marcus", "Priya", "Tyler", "Sofia", "Andre", "Emily", "Kevin", "Aisha", "Daniel", "Grace", "Luis", "Hannah", "Omar", "Chloe"];
+  const last = ["Johnson", "Patel", "Rivera", "Kim", "Thompson", "Nguyen", "Brooks", "Garcia", "Okafor", "Murphy", "Chen", "Walsh", "Martinez", "Reyes", "Sullivan", "Cohen"];
   const r = (x) => x[Math.floor(Math.random() * x.length)];
-  return `${r(a)} ${r(b)} ${Math.floor(10 + Math.random() * 90)}`;
+  return `${r(first)} ${r(last)}`;
 }
-const S0sponsor = () => '<p class="note" style="margin-top:8px">Presented by <b style="color:#fff">Summit Mobile</b></p>';
-function prizesHTML() {
-  if (!S || !S.prizes) return "";
-  return `<div class="card" style="padding:12px 14px"><div class="meta" style="margin-bottom:6px"><span class="cond">Prizes</span>${sponsorTag(S.presenting_sponsor)}</div>
-    ${S.prizes.map((p) => `<div style="font-size:13px;font-weight:600;padding:4px 0">🏆 ${esc(p)}</div>`).join("")}</div>`;
-}
+const S0sponsor = () => `<p class="note" style="margin-top:8px">Presented by <b style="color:#fff">Dunkin&rsquo;</b></p>`;
+
+// What a correct call is worth if you lock it in at time t.
+const worth = (m, t) => Math.round(S.base_points * weightNow(m, t, S.early_bonus));
 
 function waitingHTML(me) {
-  const teams = S.teams || [];
   return `
-    <div class="card matchcard"><span class="kick">Live now · ${esc(S.title)}</span>
-      <div class="teams">${teams.map((tm) => `<span><i style="background:${tm.color}"></i>${esc(tm.name)}</span>`).join('<span class="muted" style="font-size:16px">vs</span>')}</div>
-      <div class="meta2"><span>Fan<b>${esc(me.name)}</b></span><span>Points<b>${pts(me.balance)}</b></span><span>Rank<b>${S.rank ? `${S.rank}/${S.n_players}` : "–"}</b></span></div></div>
     <div class="wait"><div class="eq"><i></i><i></i><i></i><i></i></div><h2>Eyes on the big screen</h2>
-      <p class="muted" style="margin:0">Predictions open right before the big plays. Call it early: a correct early pick earns up to ${(1 + S.early_bonus).toFixed(0)}× weight.</p></div>
-    ${prizesHTML()}`;
+      <p class="muted" style="margin:0">Picks are free. Call it right to earn points; the earlier you call it, the more you get.</p>
+      ${S.rank ? `<p class="note">You're #${S.rank} of ${S.n_players}</p>` : ""}</div>`;
 }
 
-function betHTML(m, me, t) {
-  const left = Math.max(0, m.lock_at - t), span = m.lock_at - m.open_at, w = weightNow(m, t, S.early_bonus);
-  const chips = [25, 50, 100, "All"].map((v) => {
-    const val = v === "All" ? me.balance : v;
-    return `<button class="btn ${Math.abs(stake - val) < 0.001 ? "on" : ""}" data-stake="${val}" ${val > me.balance || val < S.min_stake ? "disabled" : ""}>${v === "All" ? "All in" : v}</button>`;
-  }).join("");
+function betHTML(m, t) {
+  const left = Math.max(0, m.lock_at - t), span = m.lock_at - m.open_at;
   return `
-    <span class="kick">Live prediction · picks open</span>${sponsorTag(m.sponsor)}<h2>${esc(m.question)}</h2>
-    <div><div class="meter"><div style="width:${(left / span) * 100}%"></div></div>
-      <div class="meta" style="margin-top:6px"><span>Early bonus <span class="mono">${w.toFixed(2)}×</span></span><span class="mono">${Math.ceil(left)}s left</span></div></div>
-    <div><div class="meta" style="margin-bottom:6px"><span>Points to play</span><span class="mono">${pts(Math.min(stake, me.balance))}</span></div><div class="chips">${chips}</div></div>
+    ${m.sponsor ? `<p class="note" style="text-align:left;margin:0">Presented by <b style="color:#fff">${esc(m.sponsor.name)}</b></p>` : ""}
+    <h2>${esc(m.question)}</h2>
     <div class="opts">${m.options.map((o, i) => `<button class="opt" style="--c:${optColor(m, i)}" data-opt="${i}"><span>${esc(o)}</span></button>`).join("")}</div>
-    <p class="note">${pts(m.pot)} in the pool from ${m.n_bets} pick${m.n_bets === 1 ? "" : "s"}</p>`;
+    <div><div class="meter"><div style="width:${(left / span) * 100}%"></div></div>
+      <div class="meta" style="margin-top:6px"><span>Worth <span class="mono">${worth(m, t)} pts</span> if you're right</span><span class="mono">${Math.ceil(left)}s</span></div></div>`;
 }
 
 function placedHTML(m, t) {
   const b = m.my_bet, locked = m.status === "locked";
-  if (!b) return `<div class="wait"><div class="eq"><i></i><i></i><i></i><i></i></div><h2>Picks locked</h2><p class="muted" style="margin:0">You sat this one out. Next one soon.</p></div>`;
+  if (!b) return `<div class="wait"><h2>Picks locked</h2><p class="muted" style="margin:0">Next one soon.</p></div>`;
   return `
     <div class="slip"><span class="kick">Your pick</span>
-      <div class="big" style="--c:${optColor(m, b.option)}">${pts(b.stake)} on ${esc(m.options[b.option])}</div>
-      <span class="mult">Called ${Math.round(b.earliness * 100)}% early → ${(1 + S.early_bonus * b.earliness).toFixed(2)}× weight</span></div>
-    <div class="wait"><div class="eq"><i></i><i></i><i></i><i></i></div>
-      <h2>${locked ? "Locked. Watch the play" : "You're in"}</h2>
-      <p class="muted" style="margin:0">${locked ? `${pts(m.pot)} in the pool. The result drops on the big screen.` : `Picks lock in ${Math.ceil(Math.max(0, m.lock_at - t))}s`}</p></div>`;
+      <div class="big" style="--c:${optColor(m, b.option)}">${esc(m.options[b.option])}</div>
+      <span class="mult">Worth ${Math.round(S.base_points * (1 + S.early_bonus * b.earliness))} pts if right</span></div>
+    <div class="wait"><div class="eq"><i></i><i></i><i></i><i></i></div><h2>${locked ? "Watch the play" : "You're in"}</h2></div>`;
 }
 
 function resultHTML(m) {
   const b = m.my_bet;
-  if (!b) return `<div class="result push"><span class="kick">Result</span><h2 style="margin-top:6px">${esc(m.options[m.answer])}</h2><p style="margin-top:6px">You didn't pick this one.</p></div>`;
-  const net = b.payout - b.stake, won = b.option === m.answer;
-  const cls = won ? "win" : net === 0 ? "push" : "lose";
-  return `<div class="result ${cls}"><span class="kick">${won ? "You called it" : net === 0 ? "Refunded" : "Not this time"}</span>
-    <div class="amt">${net >= 0 ? "+" : "−"}${pts(Math.abs(Math.round(net * 100) / 100))}</div><p>${esc(m.reveal_text)}</p></div>`;
+  if (!b) return `<div class="result push"><span class="kick">Answer</span><h2 style="margin-top:6px">${esc(m.options[m.answer])}</h2></div>`;
+  const won = b.option === m.answer;
+  return won
+    ? `<div class="result win"><span class="kick">You called it</span><div class="amt">+${pts(b.payout)}</div></div>`
+    : `<div class="result push"><span class="kick">Not this time</span><h2 style="margin-top:6px">${esc(m.options[m.answer])}</h2><p style="margin-top:6px">No points lost.</p></div>`;
 }
 
-function leaderboardHTML(me) {
-  const lb = S.leaderboard;
-  return `<div class="card lb"><div style="display:flex;justify-content:space-between;border:0;padding-top:0" class="cond"><b>Leaderboard</b><span>You're #${S.rank || "?"} of ${S.n_players}</span></div>
-    ${lb.slice(0, 5).map((p, i) => `<div class="${p.id === me.id ? "me" : ""}"><span>${i + 1}. ${esc(p.name)}</span><span>${pts(Math.round(p.balance))}</span></div>`).join("")}</div>`;
+function rankHTML(me) {
+  const lb = S.leaderboard.slice(0, 3);
+  return `<div class="card lb">${lb.map((p, i) => `<div class="${p.id === me.id ? "me" : ""}"><span>${i + 1}. ${esc(p.name)}</span><span>${pts(p.balance)}</span></div>`).join("")}
+    ${S.rank > 3 ? `<div class="me"><span>${S.rank}. ${esc(me.name)}</span><span>${pts(me.balance)}</span></div>` : ""}</div>`;
 }
 
 app.addEventListener("click", (e) => {
-  const s = e.target.closest("[data-stake]");
-  if (s) { stake = Number(s.dataset.stake); return render(true); }
   const o = e.target.closest("[data-opt]");
-  if (o) {
-    const m = current();
-    sock.send({ type: "bet", market: m.id, option: Number(o.dataset.opt), stake: Math.min(stake, S.me.balance) });
-    app.querySelectorAll("[data-opt]").forEach((x) => (x.disabled = true));
-  }
+  if (!o) return;
+  sock.send({ type: "bet", market: current().id, option: Number(o.dataset.opt) });
+  app.querySelectorAll("[data-opt]").forEach((x) => (x.disabled = true));
 });
 
 setInterval(() => S && render(false), 250);

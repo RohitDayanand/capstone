@@ -3,7 +3,7 @@
 The host page plays the video (a YouTube embed or a direct video file) and
 reports its playhead to the server. Markets open, lock and settle based on that
 playhead, so the host's video is the single clock for everyone. Players sign in
-from their phones with the party code and a fan name, and stake points.
+from their phones with the party code and a name. Picks are free; correct calls earn points.
 Predictions are presented by (fictional) corporate sponsors; no money is involved.
 """
 
@@ -29,9 +29,9 @@ GAME = json.loads((ROOT / os.environ.get("GAME_FILE", "game.json")).read_text())
 HOST_KEY = os.environ.get("HOST_KEY") or secrets.token_urlsafe(6)
 PUBLIC_URL = os.environ.get("PUBLIC_URL", "").rstrip("/")
 
-# The earliest bettor's stake counts (1 + EARLY_BONUS)x; a last-second bet counts 1x.
+# A correct call earns BASE_POINTS x (1 + EARLY_BONUS x earliness): 100 at the buzzer, 300 the moment picks open.
+BASE_POINTS = 100
 EARLY_BONUS = 2.0
-MIN_STAKE = 1
 
 STATUS_ORDER = ["upcoming", "open", "locked", "settled"]
 
@@ -117,41 +117,25 @@ class Game:
         return changed
 
     def settle(self, m):
-        bets = self.bets[m["id"]]
-        pot = sum(b.stake for b in bets)
-        winners = [b for b in bets if b.option == m["answer"]]
-        if not winners:
-            # Nobody called it: everyone gets their stake back.
-            for b in bets:
-                b.payout = b.stake
-        else:
-            weights = {id(b): b.stake * (1 + EARLY_BONUS * b.earliness) for b in winners}
-            total_w = sum(weights.values())
-            for b in winners:
-                b.payout = round(pot * weights[id(b)] / total_w, 2)
-        for b in bets:
+        # Points only go up: a correct call earns BASE_POINTS x early weight, a miss earns nothing.
+        for b in self.bets[m["id"]]:
+            b.payout = round(BASE_POINTS * (1 + EARLY_BONUS * b.earliness)) if b.option == m["answer"] else 0
             self.players[b.player_id].balance += b.payout
 
-    def place_bet(self, p: Player, market_id: str, option: int, stake: float) -> str | None:
+    def place_bet(self, p: Player, market_id: str, option: int, stake: float = 0) -> str | None:
         m = next((m for m in GAME["markets"] if m["id"] == market_id), None)
         if m is None:
-            return "Unknown market."
+            return "Unknown prediction."
         if self.status[market_id] != "open":
-            return "Betting is closed for this one."
+            return "Picks are closed for this one."
         if any(b.player_id == p.id for b in self.bets[market_id]):
-            return "You already bet on this one."
+            return "You already picked."
         if option not in range(len(m["options"])):
             return "Pick an option."
-        stake = round(float(stake), 2)
-        if stake < MIN_STAKE:
-            return f"Minimum stake is ${MIN_STAKE}."
-        if stake > p.balance + 1e-9:
-            return "Not enough points."
         t = self.now()
         span = m["lock_at"] - m["open_at"]
         earliness = max(0.0, min(1.0, (m["lock_at"] - t) / span))
-        p.balance -= stake
-        self.bets[market_id].append(Bet(p.id, option, stake, t, earliness))
+        self.bets[market_id].append(Bet(p.id, option, 0, t, earliness))  # picks are free
         return None
 
     # --- views -----------------------------------------------------------
@@ -210,10 +194,11 @@ class Game:
             "t": self.now(),
             "playing": self.playing,
             "game": {
-                **{k: GAME.get(k) for k in ("title", "short_title", "teams", "youtube_id", "captions_url", "video_credit", "starting_points", "presenting_sponsor", "prizes")},
+                **{k: GAME.get(k) for k in ("title", "short_title", "teams", "youtube_id", "captions_url", "video_credit", "starting_points", "presenting_sponsor")},
                 "video_url": "/media/fight.webm" if LOCAL_VIDEO.exists() else GAME.get("video_url"),
             },
             "early_bonus": EARLY_BONUS,
+            "base_points": BASE_POINTS,
             "markets": [self.market_view(m, host=True) for m in GAME["markets"]],
             "players": [p.public() for p in self.players.values()],
             "leaderboard": lb if lb is not None else self.leaderboard(),
@@ -228,10 +213,9 @@ class Game:
             "title": GAME["title"],
             "teams": GAME.get("teams"),
             "presenting_sponsor": GAME.get("presenting_sponsor"),
-            "prizes": GAME.get("prizes"),
             "captions_url": GAME.get("captions_url"),
             "early_bonus": EARLY_BONUS,
-            "min_stake": MIN_STAKE,
+            "base_points": BASE_POINTS,
             "me": p.public(),
             "rank": next((i + 1 for i, x in enumerate(lb or []) if x["id"] == p.id), None),
             "n_players": len(self.players),
@@ -399,7 +383,7 @@ async def ws_play(ws: WebSocket):
                 if str(msg.get("pin", "")).strip() != game.pin:
                     await ws.send_json({"type": "error", "message": "Wrong game PIN."})
                     continue
-                name = str(msg.get("name", "")).strip()[:24]
+                name = " ".join(str(msg.get("name", "")).split())[:32]
                 if not name:
                     await ws.send_json({"type": "error", "message": "Pick a fan name."})
                     continue

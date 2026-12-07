@@ -1,6 +1,6 @@
 # NBC Sports Watch Party
 
-Live predictions over a streamed football highlight reel. The host screen streams the game (a YouTube embed, or any direct video file) with NBC-style graphics and live captions. Fans sign in on their phones with the party code pick a (random) fan name and start with 1,000 points. No money is involved: each prediction is presented by a sponsor, and the top fans win sponsor prizes (the sponsors in `game.json` are fictional). Before key plays a prediction opens; when the play happens, the people who called it split the pot, and whoever called it **earliest** gets the biggest share.
+Live predictions over a streamed football highlight reel. The host screen streams the game (a YouTube embed, or any direct video file) with NBC-style graphics and live captions. Fans join on their phones with the party code and their full name. Picks are free and points only go up: a correct call earns 100 points, up to 300 if you called it the moment picks opened; a wrong call costs nothing. Each prediction is presented by a sponsor (Dunkin' plus fictional brands in `game.json`). The leaderboard is ranked by points.
 
 The default game is NBC Sports' official highlights of No. 1 Miami at No. 11 Notre Dame (Nov 7, 2026), [YouTube TBVPzx6iB14](https://www.youtube.com/watch?v=TBVPzx6iB14), with six predictions timed to the broadcast. Captions come from YouTube's automatic transcription of the call (`static/captions-mia-nd.json`). The original 1931 boxing game is still in `fight.json` (`GAME_FILE=fight.json`).
 

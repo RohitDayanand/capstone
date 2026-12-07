@@ -101,8 +101,8 @@
       "reveal_at": 292,
       "reveal_text": "Carr over the middle to Michael Gilbert. Touchdown Irish to end the half.",
       "sponsor": {
-        "name": "Summit Mobile",
-        "color": "#0089d0"
+        "name": "Dunkin'",
+        "color": "#ff671f"
       }
     },
     {
@@ -149,13 +149,8 @@
     }
   ],
   "presenting_sponsor": {
-    "name": "Summit Mobile",
-    "color": "#0089d0"
+    "name": "Dunkin'",
+    "color": "#ff671f"
   },
-  "prizes": [
-    "1st · Season tickets, courtesy of Summit Mobile",
-    "2nd · Signed game ball from Crestline Auto",
-    "3rd · Team gear pack from Bluewave Energy"
-  ],
-  "starting_points": 1000
+  "starting_points": 0
 }

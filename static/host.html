@@ -166,7 +166,6 @@
 
   <aside class="rail">
     <div class="card"><h3><span>Leaderboard</span><span class="muted" id="lbN"></span></h3><div id="lbMini"><span class="muted">No players yet.</span></div></div>
-    <div class="card" id="prizeCard"></div>
     <div class="card"><h3><span>In the room</span></h3><div class="names" id="players"><span class="muted">Share the party code.</span></div></div>
     <div style="display:flex;gap:8px"><button class="btn" id="lbBtn" style="flex:1">Leaderboard</button><button class="btn" id="resetBtn" style="flex:1">Restart</button></div>
   </aside>
@@ -175,7 +174,6 @@
 <div class="overlay hidden" id="overlay"><div class="board">
   <div class="hd"><img src="/static/nbc-peacock.svg" alt=""><span id="lbTitle">Leaderboard</span><small id="lbSub"></small></div>
   <div id="lbRows"></div>
-  <div id="lbPrizes" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px"></div>
   <div style="text-align:center;margin-top:12px"><button class="btn" id="lbClose">Back to the game</button></div>
 </div></div>
 
@@ -273,8 +271,6 @@ function render() {
     qr.classList.remove("hidden");
   }
   document.getElementById("nPlayers").textContent = S.players.length;
-  document.getElementById("prizeCard").innerHTML = `<h3><span>Prizes</span>${S.game.presenting_sponsor ? `<span style="font-size:14px">${sponsorTag(S.game.presenting_sponsor)}</span>` : ""}</h3>`
-    + (S.game.prizes || []).map((p) => `<div class="prize">🏆 ${esc(p)}</div>`).join("");
   document.getElementById("players").innerHTML = S.players.length
     ? S.players.map((p) => `<span class="${p.online ? "" : "off"}">${esc(p.name)}</span>`).join("")
     : '<span class="muted">Share the party code.</span>';
@@ -341,11 +337,11 @@ function frame() {
       const pct = n ? Math.round(counts[i] / n * 100) : 0;
       return `<div class="row ${i === m.answer ? "win" : "lose"}" style="--c:${optColor(m, i)}"><div class="bar" style="width:${pct}%"></div><span class="nm">${esc(o)}</span>${st === "settled" && i === m.answer ? '<span class="tick">✓ Correct</span>' : ""}<span class="pct">${pct}%</span><span class="amt">${counts[i]} pick${counts[i] === 1 ? "" : "s"}</span></div>`;
     }).join("")}</div>`;
-    html += `<div class="l3"><span class="strip ${st}"><img src="/static/nbc-peacock.svg" alt="">${strip}</span>${m.sponsor ? `<span class="strip spbox">${sponsorTag(m.sponsor)}</span>` : ""}<div class="body"><div class="q">${esc(m.question)}</div><div class="pot"><small>Pot</small><b>${pts(m.pot)}</b></div>${timer}${rows}</div></div>`;
+    html += `<div class="l3"><span class="strip ${st}"><img src="/static/nbc-peacock.svg" alt="">${strip}</span>${m.sponsor ? `<span class="strip spbox">${sponsorTag(m.sponsor)}</span>` : ""}<div class="body"><div class="q">${esc(m.question)}</div><div class="pot"><small>Picks</small><b>${m.n_bets}</b></div>${timer}${rows}</div></div>`;
     if (st === "settled") {
       const winners = (m.results || []).filter((r) => r.option === m.answer);
       const best = winners.slice().sort((a, b) => b.earliness - a.earliness)[0];
-      html += `<div class="chyron"><span class="tag">✓</span><div class="txt"><b>${esc(m.reveal_text)}</b><small>${winners.length ? `${pts(m.pot)} pool split by ${winners.length} winner${winners.length === 1 ? "" : "s"}${best ? ` · earliest call ${esc(best.name)}` : ""}` : m.n_bets ? "Nobody called it. Stakes refunded." : "Nobody picked this one."}</small></div></div>`;
+      html += `<div class="chyron"><span class="tag">✓</span><div class="txt"><b>${esc(m.reveal_text)}</b><small>${winners.length ? `${winners.length} called it${best ? ` · earliest call ${esc(best.name)}` : ""}` : m.n_bets ? "Nobody called it." : "Nobody picked this one."}</small></div></div>`;
     }
   }
   if (sig !== ovSig) {
@@ -372,7 +368,6 @@ function showLeaderboard(title) {
 function fillLeaderboard() {
   const start = S.game.starting_points;
   document.getElementById("lbSub").innerHTML = S.game.presenting_sponsor ? sponsorTag(S.game.presenting_sponsor) : `${S.leaderboard.length} players`;
-  document.getElementById("lbPrizes").innerHTML = (S.game.prizes || []).map((p) => `<span class="strip spbox" style="font-size:14px;padding:6px 12px">🏆 ${esc(p)}</span>`).join("");
   document.getElementById("lbRows").innerHTML = S.leaderboard.slice(0, 8).map((p, i) => {
     const d = p.balance - start;
     return `<div class="lbrow${i === 0 ? " r1" : ""}" style="animation-delay:${i * 0.06}s"><span class="rk">${i + 1}</span><span class="who">${esc(p.name)}</span><span class="bal">${pts(Math.round(p.balance * 100) / 100)}</span><span class="chg${d < 0 ? " neg" : ""}">${d >= 0 ? "+" : "−"}${pts(Math.round(Math.abs(d)))}</span></div>`;
