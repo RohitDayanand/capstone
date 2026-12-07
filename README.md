@@ -1,6 +1,6 @@
 # NBC Sports Watch Party
 
-Live predictions over a streamed football highlight reel. The host screen streams the game (a YouTube embed, or any direct video file) with NBC-style graphics and live captions. Fans sign in on their phones with the party code and get $1,000 of play money. Before key plays a prediction opens; when the play happens, the people who called it split the pot, and whoever called it **earliest** gets the biggest share.
+Live predictions over a streamed football highlight reel. The host screen streams the game (a YouTube embed, or any direct video file) with NBC-style graphics and live captions. Fans sign in on their phones with the party code pick a (random) fan name and start with 1,000 points. No money is involved: each prediction is presented by a sponsor, and the top fans win sponsor prizes (the sponsors in `game.json` are fictional). Before key plays a prediction opens; when the play happens, the people who called it split the pot, and whoever called it **earliest** gets the biggest share.
 
 The default game is NBC Sports' official highlights of No. 1 Miami at No. 11 Notre Dame (Nov 7, 2026), [YouTube TBVPzx6iB14](https://www.youtube.com/watch?v=TBVPzx6iB14), with six predictions timed to the broadcast. Captions come from YouTube's automatic transcription of the call (`static/captions-mia-nd.json`). The original 1931 boxing game is still in `fight.json` (`GAME_FILE=fight.json`).
 
@@ -17,16 +17,16 @@ Open the printed host URL (`http://localhost:8000/?key=…`) on the big screen. 
 
 Without ngrok: `uv run python server.py` and players join on the same Wi-Fi at `http://<your-LAN-IP>:8000/play`.
 
-## How the money works
+## How the points work
 
-- Signing in (party code, any email and password, display name) credits **$1,000** of play money. The password never leaves the phone.
+- Joining (party code + a fan name; the phone suggests a random one) credits **1,000 points**. No email, no account, no money.
 - Each bet is one pick and one stake. You can't change it after you place it.
 - All stakes go into the pot. At the reveal, winners split the **whole pot**, weighted by `stake × (1 + 2 × earliness)`:
   - `earliness` is 1 the moment betting opens and 0 at lock.
   - So the earliest correct bet counts 3×, and a last-second correct bet counts 1×.
 - If nobody is right, everyone gets their stake back.
 
-Example: Ana bets $100 early, Ben bets $100 late, and both are right. Cat bets $200 on the wrong side. The pot is $400. Ana gets $284.58 and Ben gets $115.42.
+Example: Ana plays 100 points early, Ben plays 100 late, and both are right. Cat plays 200 on the wrong side. The pool is 400. Ana gets 285 points and Ben gets 115.
 
 ## The game clock
 

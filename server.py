@@ -3,7 +3,8 @@
 The host page plays the video (a YouTube embed or a direct video file) and
 reports its playhead to the server. Markets open, lock and settle based on that
 playhead, so the host's video is the single clock for everyone. Players sign in
-from their phones with the party code and get play money to stake.
+from their phones with the party code and a fan name, and stake points.
+Predictions are presented by (fictional) corporate sponsors; no money is involved.
 """
 
 import asyncio
@@ -41,7 +42,6 @@ class Player:
     token: str
     name: str
     bettor_no: int
-    email: str = ""
     balance: float = 0.0
     sockets: set = field(default_factory=set)
 
@@ -81,7 +81,7 @@ class Game:
         self.status = {m["id"]: "upcoming" for m in GAME["markets"]}
         self.bets: dict[str, list[Bet]] = {m["id"]: [] for m in GAME["markets"]}
         for p in self.players.values():
-            p.balance = GAME["starting_balance"]
+            p.balance = GAME["starting_points"]
 
     # --- clock -----------------------------------------------------------
     def now(self) -> float:
@@ -146,7 +146,7 @@ class Game:
         if stake < MIN_STAKE:
             return f"Minimum stake is ${MIN_STAKE}."
         if stake > p.balance + 1e-9:
-            return "Insufficient funds."
+            return "Not enough points."
         t = self.now()
         span = m["lock_at"] - m["open_at"]
         earliness = max(0.0, min(1.0, (m["lock_at"] - t) / span))
@@ -163,6 +163,7 @@ class Game:
             "question": m["question"],
             "options": m["options"],
             "colors": m.get("colors"),
+            "sponsor": m.get("sponsor"),
             "open_at": m["open_at"],
             "lock_at": m["lock_at"],
             "reveal_at": m["reveal_at"],
@@ -209,7 +210,7 @@ class Game:
             "t": self.now(),
             "playing": self.playing,
             "game": {
-                **{k: GAME.get(k) for k in ("title", "short_title", "teams", "youtube_id", "captions_url", "video_credit", "starting_balance")},
+                **{k: GAME.get(k) for k in ("title", "short_title", "teams", "youtube_id", "captions_url", "video_credit", "starting_points", "presenting_sponsor", "prizes")},
                 "video_url": "/media/fight.webm" if LOCAL_VIDEO.exists() else GAME.get("video_url"),
             },
             "early_bonus": EARLY_BONUS,
@@ -226,6 +227,8 @@ class Game:
             "playing": self.playing,
             "title": GAME["title"],
             "teams": GAME.get("teams"),
+            "presenting_sponsor": GAME.get("presenting_sponsor"),
+            "prizes": GAME.get("prizes"),
             "captions_url": GAME.get("captions_url"),
             "early_bonus": EARLY_BONUS,
             "min_stake": MIN_STAKE,
@@ -397,18 +400,14 @@ async def ws_play(ws: WebSocket):
                     await ws.send_json({"type": "error", "message": "Wrong game PIN."})
                     continue
                 name = str(msg.get("name", "")).strip()[:24]
-                email = str(msg.get("email", "")).strip()[:120]
                 if not name:
-                    await ws.send_json({"type": "error", "message": "Pick a display name."})
-                    continue
-                if "@" not in email or "." not in email.split("@")[-1]:
-                    await ws.send_json({"type": "error", "message": "Enter a valid email to sign in."})
+                    await ws.send_json({"type": "error", "message": "Pick a fan name."})
                     continue
                 if any(p.name.lower() == name.lower() for p in game.players.values()):
                     await ws.send_json({"type": "error", "message": "That nickname is taken."})
                     continue
                 me = Player(secrets.token_hex(4), secrets.token_urlsafe(16), name, game.next_bettor,
-                            email=email, balance=GAME["starting_balance"])
+                            balance=GAME["starting_points"])
                 game.next_bettor += 1
                 me.sockets.add(ws)
                 game.players[me.id] = me

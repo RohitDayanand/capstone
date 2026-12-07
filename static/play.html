@@ -108,42 +108,53 @@ function render(force) {
   if (!force && sig === lastSig) return;
   lastSig = sig;
 
-  const head = `<div class="app"><span class="brand"><img src="/static/nbc-peacock.svg" alt=""><span>Watch Party</span></span><span class="bal">${money(me.balance)}</span></div>
+  const head = `<div class="app"><span class="brand"><img src="/static/nbc-peacock.svg" alt=""><span>Watch Party</span></span><span class="bal">${pts(me.balance)}</span></div>
     <div class="call"><b>● LIVE</b><span>${esc(call || "Listening for the call…")}</span></div>`;
   if (!m) return (app.innerHTML = head + waitingHTML(me));
   if (m.status === "open" && !m.my_bet) return (app.innerHTML = head + betHTML(m, me, t));
   if (m.status === "open" || m.status === "locked") return (app.innerHTML = head + placedHTML(m, t));
   const next = S.markets.find((x) => x.status === "upcoming");
   app.innerHTML = head + resultHTML(m) + leaderboardHTML(me)
-    + `<p class="note">${next ? "Next prediction opens before the next big play." : "That was the last prediction. Final standings are on the big screen."}</p>`;
+    + prizesHTML() + `<p class="note">${next ? "Next prediction opens before the next big play." : "That was the last prediction. Final standings are on the big screen."}</p>`;
 }
 
 function renderJoin() {
   if (!document.getElementById("joinForm")) {
     app.innerHTML = `
-      <div class="hero"><img src="/static/nbc-peacock.svg" alt="NBC"><h1>NBC Sports<br>Watch Party</h1><p>Call the big plays live. Free to play.</p></div>
+      <div class="hero"><img src="/static/nbc-peacock.svg" alt="NBC"><h1>NBC Sports<br>Watch Party</h1><p>Call the big plays live. Free to play.</p>${S0sponsor()}</div>
       <form class="card" id="joinForm">
         <label for="pin" style="margin-top:0">Party code</label>
         <input id="pin" inputmode="numeric" autocomplete="off" maxlength="6" value="${esc(params.get("pin") || "")}" required>
-        <label for="email">Email</label>
-        <input id="email" type="email" autocomplete="email" required>
-        <label for="pw">Password</label>
-        <input id="pw" type="password" autocomplete="current-password" required>
-        <label for="name">Display name</label>
-        <input id="name" maxlength="24" autocomplete="nickname" required>
-        <button class="btn primary block" id="goBtn" style="margin-top:18px">Sign in &amp; join</button>
-        <p class="note" style="margin-top:10px">Demo sign-in: any email and password work. Everyone starts with $1,000 in play money. No real money.</p>
+        <label for="name">Your fan name</label>
+        <div style="display:flex;gap:6px"><input id="name" maxlength="24" autocomplete="off" value="${esc(randomFan())}" required>
+          <button type="button" class="btn" id="reroll" title="New random name" style="padding:0 14px">🎲</button></div>
+        <button class="btn primary block" id="goBtn" style="margin-top:18px">Join the party</button>
+        <p class="note" style="margin-top:10px">Free to play. Everyone starts with 1,000 points. Top fans win prizes from our sponsors.</p>
       </form>`;
-    document.getElementById(params.get("pin") ? "email" : "pin").focus();
+    if (!params.get("pin")) document.getElementById("pin").focus();
+    document.getElementById("reroll").onclick = () => { document.getElementById("name").value = randomFan(); };
     document.getElementById("joinForm").onsubmit = (e) => {
       e.preventDefault();
       signingIn = true; renderJoin();
-      // The password never leaves the phone: this is a mock sign-in.
-      sock.send({ type: "join", pin: document.getElementById("pin").value, name: document.getElementById("name").value, email: document.getElementById("email").value });
+      sock.send({ type: "join", pin: document.getElementById("pin").value, name: document.getElementById("name").value });
     };
   }
   const b = document.getElementById("goBtn");
-  b.disabled = signingIn; b.textContent = signingIn ? "Signing in…" : "Sign in & join";
+  b.disabled = signingIn; b.textContent = signingIn ? "Joining…" : "Join the party";
+}
+
+// Random fan names: no email or account needed.
+function randomFan() {
+  const a = ["Blitz", "Gridiron", "Red Zone", "Hail Mary", "Two-Minute", "Fourth Down", "Pick Six", "End Zone", "Sideline", "Shotgun"];
+  const b = ["Falcon", "Comet", "Rocket", "Wolf", "Maverick", "Lightning", "Bear", "Hawk", "Bolt", "Ace"];
+  const r = (x) => x[Math.floor(Math.random() * x.length)];
+  return `${r(a)} ${r(b)} ${Math.floor(10 + Math.random() * 90)}`;
+}
+const S0sponsor = () => '<p class="note" style="margin-top:8px">Presented by <b style="color:#fff">Summit Mobile</b></p>';
+function prizesHTML() {
+  if (!S || !S.prizes) return "";
+  return `<div class="card" style="padding:12px 14px"><div class="meta" style="margin-bottom:6px"><span class="cond">Prizes</span>${sponsorTag(S.presenting_sponsor)}</div>
+    ${S.prizes.map((p) => `<div style="font-size:13px;font-weight:600;padding:4px 0">🏆 ${esc(p)}</div>`).join("")}</div>`;
 }
 
 function waitingHTML(me) {
@@ -151,24 +162,25 @@ function waitingHTML(me) {
   return `
     <div class="card matchcard"><span class="kick">Live now · ${esc(S.title)}</span>
       <div class="teams">${teams.map((tm) => `<span><i style="background:${tm.color}"></i>${esc(tm.name)}</span>`).join('<span class="muted" style="font-size:16px">vs</span>')}</div>
-      <div class="meta2"><span>Bettor<b>#${me.bettor_no}</b></span><span>Balance<b>${money(me.balance)}</b></span><span>Rank<b>${S.rank ? `${S.rank}/${S.n_players}` : "–"}</b></span></div></div>
+      <div class="meta2"><span>Fan<b>#${me.bettor_no}</b></span><span>Points<b>${pts(me.balance)}</b></span><span>Rank<b>${S.rank ? `${S.rank}/${S.n_players}` : "–"}</b></span></div></div>
     <div class="wait"><div class="eq"><i></i><i></i><i></i><i></i></div><h2>Eyes on the big screen</h2>
-      <p class="muted" style="margin:0">Predictions open right before the big plays. Call it early: a correct early pick earns up to ${(1 + S.early_bonus).toFixed(0)}× weight.</p></div>`;
+      <p class="muted" style="margin:0">Predictions open right before the big plays. Call it early: a correct early pick earns up to ${(1 + S.early_bonus).toFixed(0)}× weight.</p></div>
+    ${prizesHTML()}`;
 }
 
 function betHTML(m, me, t) {
   const left = Math.max(0, m.lock_at - t), span = m.lock_at - m.open_at, w = weightNow(m, t, S.early_bonus);
   const chips = [25, 50, 100, "All"].map((v) => {
     const val = v === "All" ? me.balance : v;
-    return `<button class="btn ${Math.abs(stake - val) < 0.001 ? "on" : ""}" data-stake="${val}" ${val > me.balance || val < S.min_stake ? "disabled" : ""}>${v === "All" ? "All" : "$" + v}</button>`;
+    return `<button class="btn ${Math.abs(stake - val) < 0.001 ? "on" : ""}" data-stake="${val}" ${val > me.balance || val < S.min_stake ? "disabled" : ""}>${v === "All" ? "All in" : v}</button>`;
   }).join("");
   return `
-    <span class="kick">Live prediction · picks open</span><h2>${esc(m.question)}</h2>
+    <span class="kick">Live prediction · picks open</span>${sponsorTag(m.sponsor)}<h2>${esc(m.question)}</h2>
     <div><div class="meter"><div style="width:${(left / span) * 100}%"></div></div>
       <div class="meta" style="margin-top:6px"><span>Early bonus <span class="mono">${w.toFixed(2)}×</span></span><span class="mono">${Math.ceil(left)}s left</span></div></div>
-    <div><div class="meta" style="margin-bottom:6px"><span>Stake</span><span class="mono">${money(Math.min(stake, me.balance))}</span></div><div class="chips">${chips}</div></div>
+    <div><div class="meta" style="margin-bottom:6px"><span>Points to play</span><span class="mono">${pts(Math.min(stake, me.balance))}</span></div><div class="chips">${chips}</div></div>
     <div class="opts">${m.options.map((o, i) => `<button class="opt" style="--c:${optColor(m, i)}" data-opt="${i}"><span>${esc(o)}</span></button>`).join("")}</div>
-    <p class="note">Pot so far ${money(m.pot)} from ${m.n_bets} pick${m.n_bets === 1 ? "" : "s"}</p>`;
+    <p class="note">${pts(m.pot)} in the pool from ${m.n_bets} pick${m.n_bets === 1 ? "" : "s"}</p>`;
 }
 
 function placedHTML(m, t) {
@@ -176,11 +188,11 @@ function placedHTML(m, t) {
   if (!b) return `<div class="wait"><div class="eq"><i></i><i></i><i></i><i></i></div><h2>Picks locked</h2><p class="muted" style="margin:0">You sat this one out. Next one soon.</p></div>`;
   return `
     <div class="slip"><span class="kick">Your pick</span>
-      <div class="big" style="--c:${optColor(m, b.option)}">${money(b.stake)} on ${esc(m.options[b.option])}</div>
+      <div class="big" style="--c:${optColor(m, b.option)}">${pts(b.stake)} on ${esc(m.options[b.option])}</div>
       <span class="mult">Called ${Math.round(b.earliness * 100)}% early → ${(1 + S.early_bonus * b.earliness).toFixed(2)}× weight</span></div>
     <div class="wait"><div class="eq"><i></i><i></i><i></i><i></i></div>
       <h2>${locked ? "Locked. Watch the play" : "You're in"}</h2>
-      <p class="muted" style="margin:0">${locked ? `Pot ${money(m.pot)}. The result drops on the big screen.` : `Picks lock in ${Math.ceil(Math.max(0, m.lock_at - t))}s`}</p></div>`;
+      <p class="muted" style="margin:0">${locked ? `${pts(m.pot)} in the pool. The result drops on the big screen.` : `Picks lock in ${Math.ceil(Math.max(0, m.lock_at - t))}s`}</p></div>`;
 }
 
 function resultHTML(m) {
@@ -189,13 +201,13 @@ function resultHTML(m) {
   const net = b.payout - b.stake, won = b.option === m.answer;
   const cls = won ? "win" : net === 0 ? "push" : "lose";
   return `<div class="result ${cls}"><span class="kick">${won ? "You called it" : net === 0 ? "Refunded" : "Not this time"}</span>
-    <div class="amt">${net >= 0 ? "+" : "−"}${money(Math.abs(Math.round(net * 100) / 100))}</div><p>${esc(m.reveal_text)}</p></div>`;
+    <div class="amt">${net >= 0 ? "+" : "−"}${pts(Math.abs(Math.round(net * 100) / 100))}</div><p>${esc(m.reveal_text)}</p></div>`;
 }
 
 function leaderboardHTML(me) {
   const lb = S.leaderboard;
   return `<div class="card lb"><div style="display:flex;justify-content:space-between;border:0;padding-top:0" class="cond"><b>Leaderboard</b><span>You're #${S.rank || "?"} of ${S.n_players}</span></div>
-    ${lb.slice(0, 5).map((p, i) => `<div class="${p.id === me.id ? "me" : ""}"><span>${i + 1}. #${p.bettor_no} ${esc(p.name)}</span><span>${money(Math.round(p.balance))}</span></div>`).join("")}</div>`;
+    ${lb.slice(0, 5).map((p, i) => `<div class="${p.id === me.id ? "me" : ""}"><span>${i + 1}. #${p.bettor_no} ${esc(p.name)}</span><span>${pts(Math.round(p.balance))}</span></div>`).join("")}</div>`;
 }
 
 app.addEventListener("click", (e) => {

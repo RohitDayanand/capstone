@@ -2,79 +2,160 @@
   "title": "No. 1 Miami at No. 11 Notre Dame · Notre Dame Stadium",
   "short_title": "College Football",
   "teams": [
-    { "abbr": "MIA", "name": "Hurricanes", "color": "#f47321" },
-    { "abbr": "ND", "name": "Fighting Irish", "color": "#c99700" }
+    {
+      "abbr": "MIA",
+      "name": "Hurricanes",
+      "color": "#f47321"
+    },
+    {
+      "abbr": "ND",
+      "name": "Fighting Irish",
+      "color": "#c99700"
+    }
   ],
   "youtube_id": "TBVPzx6iB14",
   "captions_url": "/static/captions-mia-nd.json",
   "video_credit": "Highlights: NBC Sports official YouTube channel (Nov 7, 2026), streamed through the YouTube embed player. Captions: YouTube automatic transcription of the broadcast call.",
-  "starting_balance": 1000,
   "markets": [
     {
       "id": "opening",
       "question": "Notre Dame's opening drive. How does it end?",
-      "options": ["Touchdown", "Field goal", "No points"],
-      "colors": ["#c99700", "#0089d0", "#f47321"],
+      "options": [
+        "Touchdown",
+        "Field goal",
+        "No points"
+      ],
+      "colors": [
+        "#c99700",
+        "#0089d0",
+        "#f47321"
+      ],
       "answer": 1,
       "open_at": 62,
       "lock_at": 80,
       "reveal_at": 88,
-      "reveal_text": "From 44 yards, the Purdue transfer boots it right on the money. Field goal, Notre Dame."
+      "reveal_text": "From 44 yards, the Purdue transfer boots it right on the money. Field goal, Notre Dame.",
+      "sponsor": {
+        "name": "Crestline Auto",
+        "color": "#cc004c"
+      }
     },
     {
       "id": "carr_td",
       "question": "Notre Dame on the move again. Does CJ Carr throw a touchdown on this drive?",
-      "options": ["Yes, touchdown pass", "No"],
-      "colors": ["#c99700", "#f47321"],
+      "options": [
+        "Yes, touchdown pass",
+        "No"
+      ],
+      "colors": [
+        "#c99700",
+        "#f47321"
+      ],
       "answer": 0,
       "open_at": 92,
       "lock_at": 117,
       "reveal_at": 131,
-      "reveal_text": "Play action, deep shot, and Jordan Faison brings it in. Touchdown, Irish."
+      "reveal_text": "Play action, deep shot, and Jordan Faison brings it in. Touchdown, Irish.",
+      "sponsor": {
+        "name": "Bluewave Energy",
+        "color": "#0089d0"
+      }
     },
     {
       "id": "miami_redzone",
       "question": "Miami drives into the red zone. What do the Hurricanes come away with?",
-      "options": ["Touchdown", "Field goal", "Turnover"],
-      "colors": ["#f47321", "#0089d0", "#c99700"],
+      "options": [
+        "Touchdown",
+        "Field goal",
+        "Turnover"
+      ],
+      "colors": [
+        "#f47321",
+        "#0089d0",
+        "#c99700"
+      ],
       "answer": 1,
       "open_at": 156,
       "lock_at": 186,
       "reveal_at": 197,
-      "reveal_text": "Plugged up by the Irish at the goal line. Miami settles for a field goal."
+      "reveal_text": "Plugged up by the Irish at the goal line. Miami settles for a field goal.",
+      "sponsor": {
+        "name": "Harbor Insurance",
+        "color": "#0db14b"
+      }
     },
     {
       "id": "halftime",
       "question": "Two-minute drill before halftime. Does Notre Dame score a touchdown?",
-      "options": ["Yes, touchdown", "No"],
-      "colors": ["#c99700", "#f47321"],
+      "options": [
+        "Yes, touchdown",
+        "No"
+      ],
+      "colors": [
+        "#c99700",
+        "#f47321"
+      ],
       "answer": 0,
       "open_at": 258,
       "lock_at": 285,
       "reveal_at": 292,
-      "reveal_text": "Carr over the middle to Michael Gilbert. Touchdown Irish to end the half."
+      "reveal_text": "Carr over the middle to Michael Gilbert. Touchdown Irish to end the half.",
+      "sponsor": {
+        "name": "Summit Mobile",
+        "color": "#0089d0"
+      }
     },
     {
       "id": "answer",
       "question": "Miami trails 24–3. Do the Hurricanes answer with a touchdown on this drive?",
-      "options": ["Yes, touchdown", "No"],
-      "colors": ["#f47321", "#c99700"],
+      "options": [
+        "Yes, touchdown",
+        "No"
+      ],
+      "colors": [
+        "#f47321",
+        "#c99700"
+      ],
       "answer": 0,
       "open_at": 362,
       "lock_at": 380,
       "reveal_at": 388,
-      "reveal_text": "Mensah to the end zone. Made the catch. Touchdown, Miami."
+      "reveal_text": "Mensah to the end zone. Made the catch. Touchdown, Miami.",
+      "sponsor": {
+        "name": "Ridgeway Burgers",
+        "color": "#f37021"
+      }
     },
     {
       "id": "final",
       "question": "Miami's last-ditch drive, down seven. What happens?",
-      "options": ["Miami scores to tie it", "Notre Dame holds on"],
-      "colors": ["#f47321", "#c99700"],
+      "options": [
+        "Miami scores to tie it",
+        "Notre Dame holds on"
+      ],
+      "colors": [
+        "#f47321",
+        "#c99700"
+      ],
       "answer": 1,
       "open_at": 671,
       "lock_at": 690,
       "reveal_at": 702,
-      "reveal_text": "Notre Dame knocks it away. The Irish hold on to beat No. 1 Miami."
+      "reveal_text": "Notre Dame knocks it away. The Irish hold on to beat No. 1 Miami.",
+      "sponsor": {
+        "name": "Pulse Sports Drink",
+        "color": "#6460aa"
+      }
     }
-  ]
+  ],
+  "presenting_sponsor": {
+    "name": "Summit Mobile",
+    "color": "#0089d0"
+  },
+  "prizes": [
+    "1st · Season tickets, courtesy of Summit Mobile",
+    "2nd · Signed game ball from Crestline Auto",
+    "3rd · Team gear pack from Bluewave Energy"
+  ],
+  "starting_points": 1000
 }

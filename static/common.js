@@ -15,8 +15,9 @@ function captionAt(t, n = 2) {
   return CAPTIONS.slice(Math.max(0, i - n + 1), i + 1).map((c) => c[2]);
 }
 
-const money = (n) =>
-  "$" + Number(n).toLocaleString(undefined, { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+// Points, never money.
+const pts = (n) => Math.round(Number(n)).toLocaleString("en-US") + " pts";
+const sponsorTag = (sp) => (sp ? `<span class="spon">Presented by <b style="--sc:${sp.color || "#fff"}">${esc(sp.name)}</b></span>` : "");
 
 const fmtTime = (s) => {
   s = Math.max(0, Math.floor(s));

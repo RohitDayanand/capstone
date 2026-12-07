@@ -123,3 +123,7 @@ button.opt:hover { background: rgba(255, 255, 255, 0.12); }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--cond); font-weight: 800; font-size: 22px; letter-spacing: 0.04em; text-transform: uppercase; }
 .brand img { height: 1.3em; width: auto; display: block; }
 .brand .sep { width: 1px; height: 1em; background: currentColor; opacity: 0.35; }
+
+/* "Presented by" sponsor tag */
+.spon { display: inline-flex; align-items: center; gap: 0.4em; font-family: var(--sans); font-size: 0.72em; font-weight: 600; letter-spacing: 0.04em; text-transform: none; color: var(--muted); }
+.spon b { font-family: var(--cond); font-weight: 800; font-size: 1.25em; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; border-left: 0.3em solid var(--sc); padding-left: 0.35em; }
