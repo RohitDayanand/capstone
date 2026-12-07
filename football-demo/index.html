@@ -198,7 +198,8 @@ header.top .ctrls { margin-left: auto; display: flex; gap: 8px; }
 .matchcard .teams { display: flex; align-items: center; justify-content: space-between; font-family: var(--cond); font-weight: 800; font-size: 18px; text-transform: uppercase; }
 .matchcard .teams > span { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .matchcard .crest { font-size: 18px; }
-.matchcard .vs { font-family: var(--mono); font-size: 22px; }
+.matchcard .vs { font-family: var(--mono); font-size: 22px; white-space: nowrap; flex: none; }
+.matchcard .teams > span:not(.vs) { font-size: 15px; flex: 1; min-width: 0; }
 .matchcard .meta2 { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-weight: 600; border-top: 1px solid var(--line); padding-top: 8px; }
 .matchcard .meta2 b { display: block; color: #fff; font-family: var(--mono); font-size: 13px; }
 .meter { height: 6px; background: rgba(255,255,255,.14); }
@@ -307,7 +308,7 @@ const ME = { no: "07", name: "Maya" };
 const TEAMS = { ger: { ab: "GER", name: "Germany" }, ned: { ab: "NED", name: "Netherlands" } };
 const CHAPTERS = [
   { t: 0,  label: "Join the party" },
-  { t: 4,  label: "Link a bank" },
+  { t: 4,  label: "Sign in" },
   { t: 9,  label: "Prediction opens" },
   { t: 17.5, label: "Lock & goal" },
   { t: 27, label: "Second call" },
@@ -315,7 +316,7 @@ const CHAPTERS = [
 ];
 const CAPTIONS = [
   { t: 0,  s: "01", h: "The match is on the big screen. Fans scan the QR code and enter a <b>6-digit watch party code</b>." },
-  { t: 4,  s: "02", h: "Link a bank account once. Each fan gets <b>$1,000 of play money</b> and a bettor number." },
+  { t: 4,  s: "02", h: "Sign in once with an existing account. Each fan gets <b>$1,000 of play money</b> and a bettor number." },
   { t: 9,  s: "03", h: "Before a big moment, a prediction opens as a lower third. <b>Call it early</b>: an early correct pick counts up to 3×." },
   { t: 17.5, s: "04", h: "Picks lock before the moment. The broadcast is the clock, so <b>nobody can pick after seeing it</b>." },
   { t: 21, s: "05", h: "Goal, Netherlands. <b>Winners split the whole pot</b>, weighted by stake and how early they called it." },
@@ -541,17 +542,17 @@ function renderPhone() {
       <button class="pbtn${pressed ? " pressed" : ""}" type="button">Enter the room</button>`;
   } else if (T < 7.5) {
     const linking = T > 6.6;
-    sig = "bank" + typed("021000021", 4.4, 5.4) + typed("441023857", 5.5, 6.4) + linking;
-    html = appbar() + `<h3>Link a bank to get $1,000 in play money</h3>
-      <div class="card"><div class="bank"><span class="ic">$</span>Mock Bank · checking</div>
-        <span class="lbl">Routing number</span><div class="field">${typed("021000021", 4.4, 5.4)}</div>
-        <span class="lbl">Account number</span><div class="field">${typed("441023857", 5.5, 6.4)}</div></div>
-      ${linking ? '<div class="center" style="display:flex;gap:10px;justify-content:center;font-weight:700"><span class="spinner"></span>Linking…</div>' : '<button class="pbtn" type="button">Link account</button>'}`;
+    sig = "login" + typed("maya@example.com", 4.4, 5.4) + typed("••••••••", 5.5, 6.2) + linking;
+    html = appbar() + `<h3>Sign in to play</h3><p class="muted" style="margin:-4px 0 0">Free to play. You get $1,000 in play money.</p>
+      <div class="card"><div class="bank">${peacockSvg.replace("<svg", '<svg style="height:20px"')}NBCUniversal account</div>
+        <span class="lbl">Email</span><div class="field" style="letter-spacing:0">${typed("maya@example.com", 4.4, 5.4)}</div>
+        <span class="lbl">Password</span><div class="field">${typed("••••••••", 5.5, 6.2)}</div></div>
+      ${linking ? '<div class="center" style="display:flex;gap:10px;justify-content:center;font-weight:700"><span class="spinner"></span>Signing in…</div>' : '<button class="pbtn" type="button">Sign in</button>'}`;
   } else if (!m && T < 45) {
     sig = "card";
     html = appbar() + `<div class="matchcard"><span class="lbl">Live now</span>
         <div class="teams"><span>${crest("ger", "GER")}Germany</span><span class="vs">${matchState().g}–${matchState().n}</span><span>${crest("ned", "NED")}Netherlands</span></div>
-        <div class="meta2"><span>Bettor<b>#${ME.no}</b></span><span>Balance<b>$1,000</b></span><span>Bank<b>••3857</b></span></div></div>
+        <div class="meta2"><span>Bettor<b>#${ME.no}</b></span><span>Balance<b>$1,000</b></span><span>Signed in<b>maya@…</b></span></div></div>
       <div class="waiting"><div class="eq"><i></i><i></i><i></i><i></i></div><h3>Eyes on the match</h3><p class="muted" style="margin:0">Predictions open right before the big moments.</p></div>`;
   } else if (m) {
     const mine = myBet(m);
