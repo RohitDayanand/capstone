@@ -1,8 +1,10 @@
-# Fight Night
+# NBC Sports Watch Party
 
-Kahoot-style live betting over a public-domain sports video. The host screen plays the video. Players join on their phones with a game PIN, link a mock bank account, and get a bettor number. Before known moments in the video, a bet opens. When the moment hits, the correct side splits the pot, and whoever called it **earliest** gets the biggest share.
+Live predictions over a streamed football highlight reel. The host screen streams the game (a YouTube embed, or any direct video file) with NBC-style graphics and live captions. Fans sign in on their phones with the party code and get $1,000 of play money. Before key plays a prediction opens; when the play happens, the people who called it split the pot, and whoever called it **earliest** gets the biggest share.
 
-The default game is a 1931 newsreel of Bep van Klaveren vs François Sybille for the European lightweight title in Rotterdam. The footage is from Polygoon Hollands Nieuws, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bokswedstrijd.webm). It runs 4:42 and has four bets in it.
+The default game is NBC Sports' official highlights of No. 1 Miami at No. 11 Notre Dame (Nov 7, 2026), [YouTube TBVPzx6iB14](https://www.youtube.com/watch?v=TBVPzx6iB14), with six predictions timed to the broadcast. Captions come from YouTube's automatic transcription of the call (`static/captions-mia-nd.json`). The original 1931 boxing game is still in `fight.json` (`GAME_FILE=fight.json`).
+
+NFL highlights can't be used: the NFL blocks its videos from playing in embeds on other sites (YouTube error 150), including official team and league uploads.
 
 ## Run it
 
@@ -17,7 +19,7 @@ Without ngrok: `uv run python server.py` and players join on the same Wi-Fi at `
 
 ## How the money works
 
-- Linking a mock bank account (any 9-digit routing number and 6–17 digit account number) credits **$1,000** of play money.
+- Signing in (party code, any email and password, display name) credits **$1,000** of play money. The password never leaves the phone.
 - Each bet is one pick and one stake. You can't change it after you place it.
 - All stakes go into the pot. At the reveal, winners split the **whole pot**, weighted by `stake × (1 + 2 × earliness)`:
   - `earliness` is 1 the moment betting opens and 0 at lock.
@@ -32,7 +34,7 @@ The host's video is the only clock. The host page reports its playhead about twi
 
 ## Use a different video
 
-Edit `game.json`: set `video_url` (any direct `.mp4`/`.webm` URL), the title, and the markets. Each market has `open_at`, `lock_at` and `reveal_at` in seconds, plus `options` and the index of the correct `answer`. Delete `media/fight.webm`, or set `GAME_FILE=other.json`. A local `media/fight.webm` always overrides `video_url`.
+Edit `game.json`: set `youtube_id` (the video must allow embedding) or `video_url` (a direct `.mp4`/`.webm`), optional `captions_url`, the teams, and the markets. Each market has `open_at`, `lock_at` and `reveal_at` in seconds, plus `options` and the index of the correct `answer`. Delete `media/fight.webm`, or set `GAME_FILE=other.json`. A local `media/fight.webm` always overrides `video_url`.
 
 ## Hosting
 

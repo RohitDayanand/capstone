@@ -1,8 +1,9 @@
-"""Kahoot-style live betting over a public-domain sports video.
+"""Watch-party live predictions over a streamed sports highlight reel.
 
-The host page plays the video and reports its playhead to the server. Markets
-open, lock and settle based on that playhead, so the host's video is the
-single clock for everyone. Players join from their phones with the game PIN.
+The host page plays the video (a YouTube embed or a direct video file) and
+reports its playhead to the server. Markets open, lock and settle based on that
+playhead, so the host's video is the single clock for everyone. Players sign in
+from their phones with the party code and get play money to stake.
 """
 
 import asyncio
@@ -30,7 +31,6 @@ PUBLIC_URL = os.environ.get("PUBLIC_URL", "").rstrip("/")
 # The earliest bettor's stake counts (1 + EARLY_BONUS)x; a last-second bet counts 1x.
 EARLY_BONUS = 2.0
 MIN_STAKE = 1
-BANKS = ["Mock Chase", "Mock Bank of America", "Mock Wells Fargo", "Mock Citi", "Mock Capital One"]
 
 STATUS_ORDER = ["upcoming", "open", "locked", "settled"]
 
@@ -41,8 +41,7 @@ class Player:
     token: str
     name: str
     bettor_no: int
-    bank: str | None = None
-    account_last4: str | None = None
+    email: str = ""
     balance: float = 0.0
     sockets: set = field(default_factory=set)
 
@@ -51,9 +50,6 @@ class Player:
             "id": self.id,
             "name": self.name,
             "bettor_no": self.bettor_no,
-            "bank": self.bank,
-            "account_last4": self.account_last4,
-            "linked": self.bank is not None,
             "balance": round(self.balance, 2),
             "online": bool(self.sockets),
         }
@@ -85,8 +81,7 @@ class Game:
         self.status = {m["id"]: "upcoming" for m in GAME["markets"]}
         self.bets: dict[str, list[Bet]] = {m["id"]: [] for m in GAME["markets"]}
         for p in self.players.values():
-            if p.bank:
-                p.balance = GAME["starting_balance"]
+            p.balance = GAME["starting_balance"]
 
     # --- clock -----------------------------------------------------------
     def now(self) -> float:
@@ -143,8 +138,6 @@ class Game:
             return "Unknown market."
         if self.status[market_id] != "open":
             return "Betting is closed for this one."
-        if not p.bank:
-            return "Link a bank account first."
         if any(b.player_id == p.id for b in self.bets[market_id]):
             return "You already bet on this one."
         if option not in range(len(m["options"])):
@@ -169,6 +162,7 @@ class Game:
             "id": m["id"],
             "question": m["question"],
             "options": m["options"],
+            "colors": m.get("colors"),
             "open_at": m["open_at"],
             "lock_at": m["lock_at"],
             "reveal_at": m["reveal_at"],
@@ -205,46 +199,50 @@ class Game:
         return v
 
     def leaderboard(self):
-        ps = [p for p in self.players.values() if p.bank]
-        ps.sort(key=lambda p: p.balance, reverse=True)
+        ps = sorted(self.players.values(), key=lambda p: p.balance, reverse=True)
         return [p.public() for p in ps]
 
-    def host_state(self):
+    def host_state(self, lb=None):
         return {
             "type": "state",
             "pin": self.pin,
             "t": self.now(),
             "playing": self.playing,
             "game": {
-                **{k: GAME[k] for k in ("title", "video_credit", "starting_balance")},
-                "video_url": "/media/fight.webm" if LOCAL_VIDEO.exists() else GAME["video_url"],
+                **{k: GAME.get(k) for k in ("title", "short_title", "teams", "youtube_id", "captions_url", "video_credit", "starting_balance")},
+                "video_url": "/media/fight.webm" if LOCAL_VIDEO.exists() else GAME.get("video_url"),
             },
             "early_bonus": EARLY_BONUS,
             "markets": [self.market_view(m, host=True) for m in GAME["markets"]],
             "players": [p.public() for p in self.players.values()],
-            "leaderboard": self.leaderboard(),
+            "leaderboard": lb if lb is not None else self.leaderboard(),
             "join_url": join_url(self.pin),
         }
 
-    def player_state(self, p: Player):
+    def player_state(self, p: Player, lb=None):
         return {
             "type": "state",
             "t": self.now(),
             "playing": self.playing,
             "title": GAME["title"],
+            "teams": GAME.get("teams"),
+            "captions_url": GAME.get("captions_url"),
             "early_bonus": EARLY_BONUS,
             "min_stake": MIN_STAKE,
-            "banks": BANKS,
             "me": p.public(),
+            "rank": next((i + 1 for i, x in enumerate(lb or []) if x["id"] == p.id), None),
+            "n_players": len(self.players),
             "markets": [self.market_view(m, for_player=p) for m in GAME["markets"]],
-            "leaderboard": self.leaderboard()[:10],
+            "leaderboard": (lb if lb is not None else self.leaderboard())[:10],
         }
 
     # --- fan-out ---------------------------------------------------------
     async def broadcast(self):
+        # Sort the leaderboard once per push, not once per phone.
+        lb = self.leaderboard()
         await asyncio.gather(
-            *(safe_send(ws, self.host_state()) for ws in list(self.hosts)),
-            *(safe_send(ws, self.player_state(p)) for p in self.players.values() for ws in list(p.sockets)),
+            *(safe_send(ws, self.host_state(lb)) for ws in list(self.hosts)),
+            *(safe_send(ws, self.player_state(p, lb)) for p in self.players.values() for ws in list(p.sockets)),
         )
 
     async def tick(self):
@@ -399,13 +397,18 @@ async def ws_play(ws: WebSocket):
                     await ws.send_json({"type": "error", "message": "Wrong game PIN."})
                     continue
                 name = str(msg.get("name", "")).strip()[:24]
+                email = str(msg.get("email", "")).strip()[:120]
                 if not name:
-                    await ws.send_json({"type": "error", "message": "Pick a nickname."})
+                    await ws.send_json({"type": "error", "message": "Pick a display name."})
+                    continue
+                if "@" not in email or "." not in email.split("@")[-1]:
+                    await ws.send_json({"type": "error", "message": "Enter a valid email to sign in."})
                     continue
                 if any(p.name.lower() == name.lower() for p in game.players.values()):
                     await ws.send_json({"type": "error", "message": "That nickname is taken."})
                     continue
-                me = Player(secrets.token_hex(4), secrets.token_urlsafe(16), name, game.next_bettor)
+                me = Player(secrets.token_hex(4), secrets.token_urlsafe(16), name, game.next_bettor,
+                            email=email, balance=GAME["starting_balance"])
                 game.next_bettor += 1
                 me.sockets.add(ws)
                 game.players[me.id] = me
@@ -415,26 +418,6 @@ async def ws_play(ws: WebSocket):
 
             elif me is None:
                 await ws.send_json({"type": "need_join"})
-
-            elif kind == "link_bank":
-                bank = msg.get("bank")
-                acct = "".join(c for c in str(msg.get("account", "")) if c.isdigit())
-                routing = "".join(c for c in str(msg.get("routing", "")) if c.isdigit())
-                if bank not in BANKS:
-                    err = "Pick a bank."
-                elif not 6 <= len(acct) <= 17:
-                    err = "Account number should be 6–17 digits."
-                elif len(routing) != 9:
-                    err = "Routing number should be 9 digits."
-                else:
-                    err = None
-                if err:
-                    await ws.send_json({"type": "error", "message": err})
-                    continue
-                if not me.bank:
-                    me.balance = GAME["starting_balance"]
-                me.bank, me.account_last4 = bank, acct[-4:]
-                await game.broadcast()
 
             elif kind == "bet":
                 try:

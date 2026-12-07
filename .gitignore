@@ -16,3 +16,4 @@ init/
 
 # Secrets (Render API key)
 .env
+screenshots/

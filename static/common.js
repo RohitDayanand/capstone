@@ -1,9 +1,19 @@
-const SHAPES = [
-  '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 3 22 21H2z" fill="#fff"/></svg>',
-  '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 2 22 12 12 22 2 12z" fill="#fff"/></svg>',
-  '<svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="10" fill="#fff"/></svg>',
-  '<svg viewBox="0 0 24 24" width="24" height="24"><rect x="3" y="3" width="18" height="18" fill="#fff"/></svg>',
-];
+// Option colours come from the game config (team colours); fall back to the peacock palette.
+const PALETTE = ["#0089d0", "#cc004c", "#fcb711", "#0db14b", "#6460aa", "#f37021"];
+const optColor = (m, i) => (m.colors && m.colors[i]) || PALETTE[i % PALETTE.length];
+
+// Broadcast captions: [[start, end, text], ...] keyed to the video clock.
+let CAPTIONS = [];
+async function loadCaptions(url) {
+  if (!url || CAPTIONS.length) return;
+  try { CAPTIONS = (await (await fetch(url)).json()).cues || []; } catch {}
+}
+function captionAt(t, n = 2) {
+  let i = -1;
+  for (let k = 0; k < CAPTIONS.length && CAPTIONS[k][0] <= t; k++) i = k;
+  if (i < 0 || t > CAPTIONS[i][1] + 1.5) return [];
+  return CAPTIONS.slice(Math.max(0, i - n + 1), i + 1).map((c) => c[2]);
+}
 
 const money = (n) =>
   "$" + Number(n).toLocaleString(undefined, { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });

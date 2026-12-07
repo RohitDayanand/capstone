@@ -2,47 +2,60 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>NBC Fight Night Bettor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>NBC Sports Watch Party</title>
 <link rel="icon" href="/static/nbc-peacock.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/style.css">
 <style>
-  body { padding: 16px; display: flex; flex-direction: column; }
+  body { padding: max(14px, env(safe-area-inset-top)) 16px 20px; display: flex; flex-direction: column; background: linear-gradient(180deg, var(--navy) 0, #070b18 60%); }
   .wrap { width: 100%; max-width: 480px; margin: 0 auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
-  .top { display: flex; align-items: center; gap: 10px; font-weight: 800; }
-  .top .bal { margin-left: auto; background: #fff; color: var(--ink); border-radius: 999px; padding: 8px 14px; box-shadow: var(--shadow); }
-  .logo { font-size: 28px; font-weight: 900; text-align: center; margin: 24px 0 8px; }
-  h2 { margin: 0 0 4px; font-weight: 900; }
-  .center { text-align: center; }
-  .big-wait { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; }
-  .big-wait .emoji { font-size: 64px; }
-  .bettor-card { position: relative; overflow: hidden; background: linear-gradient(135deg, #12141f, #1b2a4a); color: #fff; border-radius: 16px; padding: 18px; box-shadow: var(--shadow); width: 100%; }
-  .bettor-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--peacock); }
-  .bettor-card .no { font-size: 34px; font-weight: 900; letter-spacing: 2px; }
-  .bettor-card .row { display: flex; justify-content: space-between; margin-top: 14px; font-size: 13px; color: var(--on-dark-muted); font-weight: 700; }
-  .bettor-card .row b { color: #fff; display: block; font-size: 16px; }
-
-  .q { font-size: 22px; font-weight: 900; line-height: 1.2; }
-  .meter { height: 12px; background: rgba(255,255,255,.18); border-radius: 999px; overflow: hidden; }
-  .meter > div { height: 100%; background: linear-gradient(90deg, var(--gold), var(--green)); }
-  .meta { display: flex; justify-content: space-between; font-weight: 800; font-size: 14px; }
-  .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .chips .btn { padding: 10px 6px; }
-  .chips .btn.on { background: #fff; color: var(--ink); }
+  .app { display: flex; align-items: center; gap: 8px; padding-bottom: 10px; border-bottom: 2px solid; border-image: var(--peacock) 1; }
+  .app .brand { font-size: 18px; }
+  .app .bal { margin-left: auto; background: #fff; color: var(--ink); padding: 5px 10px; font-family: var(--mono); font-weight: 700; font-size: 14px; border-radius: 3px; }
+  .hero { text-align: center; margin: 22px 0 4px; }
+  .hero img { height: 54px; }
+  .hero h1 { font-family: var(--cond); font-weight: 800; font-size: 34px; text-transform: uppercase; line-height: .95; margin: 8px 0 4px; }
+  .hero p { margin: 0; color: var(--muted); font-weight: 600; }
+  h2 { font-family: var(--cond); font-weight: 800; font-size: 28px; line-height: 1; text-transform: uppercase; margin: 0; text-wrap: balance; }
+  .kick { font-size: 11px; font-weight: 700; color: var(--nbc-yellow); text-transform: uppercase; letter-spacing: .12em; }
+  .call { display: flex; gap: 8px; align-items: baseline; font-size: 13px; color: #d8dcea; font-weight: 600; min-height: 2.6em; }
+  .call b { font-family: var(--cond); font-size: 12px; letter-spacing: .12em; color: var(--nbc-red); flex: none; }
+  .matchcard { display: flex; flex-direction: column; gap: 10px; }
+  .teams { display: flex; align-items: center; justify-content: space-between; font-family: var(--cond); font-weight: 800; font-size: 20px; text-transform: uppercase; }
+  .teams span { display: flex; align-items: center; gap: 8px; }
+  .teams i { width: 6px; height: 26px; }
+  .meta2 { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); font-weight: 600; border-top: 1px solid var(--line); padding-top: 10px; }
+  .meta2 b { display: block; color: #fff; font-family: var(--mono); font-size: 15px; }
+  .meter { height: 6px; background: rgba(255,255,255,.14); }
+  .meter > div { height: 100%; background: var(--nbc-yellow); }
+  .meta { display: flex; justify-content: space-between; font-weight: 700; font-size: 13px; }
+  .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .chips .btn { padding: 10px 0; font-family: var(--mono); font-size: 14px; letter-spacing: 0; text-transform: none; }
+  .chips .btn.on { background: #fff; color: var(--ink); border-color: #fff; }
   .opts { display: grid; gap: 10px; }
-  .opts .btn { min-height: 76px; font-size: 17px; }
-  .result { border-radius: 16px; padding: 28px 20px; text-align: center; box-shadow: var(--shadow); }
-  .result.win { background: var(--good); }
-  .result.lose { background: var(--bad); }
-  .result.push { background: #555; }
-  .result .amt { font-size: 44px; font-weight: 900; margin: 8px 0; }
-  .lb { font-size: 14px; }
-  .lb div { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid #eee; font-weight: 700; }
-  .lb div.me { color: var(--accent); font-weight: 900; }
-  .linking { display: flex; align-items: center; gap: 10px; justify-content: center; font-weight: 800; padding: 16px 0; }
-  .spinner { width: 22px; height: 22px; border: 3px solid #ddd; border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+  .opts .opt { min-height: 68px; }
+  .wait { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
+  .eq { display: flex; gap: 5px; height: 32px; align-items: flex-end; }
+  .eq i { width: 7px; background: var(--nbc-yellow); animation: eq 1s ease-in-out infinite; }
+  .eq i:nth-child(2) { animation-delay: .15s; background: var(--nbc-orange); } .eq i:nth-child(3) { animation-delay: .3s; background: var(--nbc-red); } .eq i:nth-child(4) { animation-delay: .45s; background: var(--nbc-blue); }
+  @keyframes eq { 0%, 100% { height: 30%; } 50% { height: 100%; } }
+  .slip { background: #fff; color: var(--ink); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 6px; border-top: 4px solid; border-image: var(--peacock) 1; }
+  .slip .kick { color: #59607a; }
+  .slip .big { font-family: var(--cond); font-weight: 800; font-size: 24px; text-transform: uppercase; line-height: 1; border-left: 6px solid var(--c); padding-left: 8px; }
+  .slip .mult { align-self: flex-start; background: var(--navy); color: #fff; padding: 4px 8px; font-family: var(--mono); font-size: 12px; border-radius: 3px; }
+  .result { border-radius: 6px; padding: 22px 16px; text-align: center; }
+  .result.win { background: var(--good); } .result.lose { background: var(--bad); } .result.push { background: var(--nbc-purple); }
+  .result .kick { color: #fff; opacity: .9; }
+  .result .amt { font-family: var(--mono); font-size: 40px; font-weight: 700; margin: 6px 0; }
+  .result p { margin: 0; font-weight: 600; font-size: 14px; }
+  .lb div { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--line); font-weight: 600; font-size: 14px; }
+  .lb div:first-of-type { border-top: 0; }
+  .lb div span:last-child { font-family: var(--mono); }
+  .lb div.me { color: var(--nbc-yellow); font-weight: 800; }
+  .note { font-size: 12px; color: var(--muted); text-align: center; margin: 0; }
+  .spinner { width: 22px; height: 22px; border: 3px solid rgba(255,255,255,.2); border-top-color: var(--nbc-yellow); border-radius: 50%; animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 </head>
@@ -52,16 +65,13 @@
 <script src="/static/common.js"></script>
 <script>
 const params = new URLSearchParams(location.search);
-const TOKEN_KEY = "fightnight_token";
+const TOKEN_KEY = "watchparty_token";
 const store = {
   get: () => { try { return localStorage.getItem(TOKEN_KEY); } catch { return null; } },
   set: (v) => { try { v ? localStorage.setItem(TOKEN_KEY, v) : localStorage.removeItem(TOKEN_KEY); } catch {} },
 };
 let token = store.get();
-let S = null;
-let view = "connecting";
-let stake = 50;
-let linking = false;
+let S = null, view = "connecting", stake = 50, signingIn = false;
 let tLocal = { t: 0, at: performance.now(), playing: false };
 
 const sock = connect("/ws/play", {
@@ -70,9 +80,9 @@ const sock = connect("/ws/play", {
     if (m.type === "need_join") { store.set(null); token = null; S = null; view = "join"; render(true); }
     else if (m.type === "welcome") { token = m.token; store.set(token); }
     else if (m.type === "kicked") { store.set(null); token = null; S = null; view = "join"; toast("The host removed you."); render(true); }
-    else if (m.type === "error") { linking = false; toast(m.message); render(true); }
+    else if (m.type === "error") { signingIn = false; toast(m.message); if (view === "join") renderJoin(); else render(true); }
     else if (m.type === "tick") { setClock(m); }
-    else if (m.type === "state") { S = m; setClock(m); linking = false; render(true); }
+    else if (m.type === "state") { S = m; view = "game"; setClock(m); loadCaptions(m.captions_url); render(true); }
   },
 });
 
@@ -80,168 +90,112 @@ function setClock(m) { tLocal = { t: m.t, at: performance.now(), playing: m.play
 const now = () => tLocal.t + (tLocal.playing ? (performance.now() - tLocal.at) / 1000 : 0);
 
 function current() {
-  // Open bets first, then a fresh result (so it isn't buried by the next locked
-  // market), then whatever is locked, then the last result.
-  const ms = S.markets;
-  const t = now();
+  const ms = S.markets, t = now();
   const settled = ms.filter((m) => m.status === "settled").sort((a, b) => a.reveal_at - b.reveal_at);
-  const fresh = settled.filter((m) => t - m.reveal_at < 20).pop();
-  return ms.find((m) => m.status === "open") || fresh || ms.find((m) => m.status === "locked")
-    || settled.pop() || null;
+  const fresh = settled.filter((m) => t - m.reveal_at < 25).pop();
+  return ms.find((m) => m.status === "open") || ms.find((m) => m.status === "locked") || fresh || null;
 }
 
 const app = document.getElementById("app");
 let lastSig = "";
-
 function render(force) {
   if (view === "join" && !S) return renderJoin();
-  if (!S) { app.innerHTML = '<div class="big-wait"><div class="spinner"></div></div>'; return; }
-  const me = S.me;
-  if (!me.linked) return renderBank();
-  const m = current();
-  const t = now();
-  const sig = [m && m.id, m && m.status, m && m.my_bet && m.my_bet.stake, me.balance, stake,
-               m && m.status === "open" ? Math.floor(t * 4) : 0].join("|");
+  if (!S) { app.innerHTML = '<div class="wait"><div class="spinner"></div></div>'; return; }
+  const me = S.me, m = current(), t = now();
+  const call = captionAt(t, 1)[0] || "";
+  const sig = [m && m.id, m && m.status, m && m.my_bet && m.my_bet.stake, me.balance, stake, S.rank,
+               m && m.status === "open" ? Math.floor(t * 4) : 0, call].join("|");
   if (!force && sig === lastSig) return;
   lastSig = sig;
 
-  const head = `<div class="top"><span>#${me.bettor_no} ${esc(me.name)}</span><span class="bal mono">${money(me.balance)}</span></div>`;
+  const head = `<div class="app"><span class="brand"><img src="/static/nbc-peacock.svg" alt=""><span>Watch Party</span></span><span class="bal">${money(me.balance)}</span></div>
+    <div class="call"><b>● LIVE</b><span>${esc(call || "Listening for the call…")}</span></div>`;
   if (!m) return (app.innerHTML = head + waitingHTML(me));
   if (m.status === "open" && !m.my_bet) return (app.innerHTML = head + betHTML(m, me, t));
   if (m.status === "open" || m.status === "locked") return (app.innerHTML = head + placedHTML(m, t));
-
-  // Settled: show my result until the next market opens.
-  const upcoming = S.markets.find((x) => x.status === "upcoming");
+  const next = S.markets.find((x) => x.status === "upcoming");
   app.innerHTML = head + resultHTML(m) + leaderboardHTML(me)
-    + (upcoming ? `<p class="center muted">Next bet: <b>${esc(upcoming.question)}</b></p>` : '<p class="center muted">That was the last bet. Check the big screen for final standings.</p>');
+    + `<p class="note">${next ? "Next prediction opens before the next big play." : "That was the last prediction. Final standings are on the big screen."}</p>`;
 }
 
 function renderJoin() {
-  if (document.getElementById("joinForm")) return;
-  app.innerHTML = `
-    <div class="logo"><span class="brand"><img src="/static/nbc-peacock.svg" alt=""><span class="nbc">NBC</span><span class="sep"></span><span>Fight Night</span></span></div>
-    <form class="card" id="joinForm">
-      <h2>Join the game</h2>
-      <p class="muted" style="margin:0">Enter the PIN from the big screen.</p>
-      <label for="pin">Game PIN</label>
-      <input id="pin" inputmode="numeric" autocomplete="off" maxlength="6" value="${esc(params.get("pin") || "")}" required>
-      <label for="name">Nickname</label>
-      <input id="name" maxlength="24" autocomplete="nickname" required>
-      <button class="btn block" style="margin-top:18px;background:var(--accent)">Enter</button>
-    </form>`;
-  document.getElementById(params.get("pin") ? "name" : "pin").focus();
-  document.getElementById("joinForm").onsubmit = (e) => {
-    e.preventDefault();
-    sock.send({ type: "join", pin: document.getElementById("pin").value, name: document.getElementById("name").value });
-  };
-}
-
-function renderBank() {
-  if (document.getElementById("bankForm")) {
-    // Keep what they typed; just flip between the button and the spinner.
-    document.getElementById("linkBtn").classList.toggle("hidden", linking);
-    document.getElementById("linkSpin").classList.toggle("hidden", !linking);
-    return;
+  if (!document.getElementById("joinForm")) {
+    app.innerHTML = `
+      <div class="hero"><img src="/static/nbc-peacock.svg" alt="NBC"><h1>NBC Sports<br>Watch Party</h1><p>Call the big plays live. Free to play.</p></div>
+      <form class="card" id="joinForm">
+        <label for="pin" style="margin-top:0">Party code</label>
+        <input id="pin" inputmode="numeric" autocomplete="off" maxlength="6" value="${esc(params.get("pin") || "")}" required>
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" required>
+        <label for="pw">Password</label>
+        <input id="pw" type="password" autocomplete="current-password" required>
+        <label for="name">Display name</label>
+        <input id="name" maxlength="24" autocomplete="nickname" required>
+        <button class="btn primary block" id="goBtn" style="margin-top:18px">Sign in &amp; join</button>
+        <p class="note" style="margin-top:10px">Demo sign-in: any email and password work. Everyone starts with $1,000 in play money. No real money.</p>
+      </form>`;
+    document.getElementById(params.get("pin") ? "email" : "pin").focus();
+    document.getElementById("joinForm").onsubmit = (e) => {
+      e.preventDefault();
+      signingIn = true; renderJoin();
+      // The password never leaves the phone: this is a mock sign-in.
+      sock.send({ type: "join", pin: document.getElementById("pin").value, name: document.getElementById("name").value, email: document.getElementById("email").value });
+    };
   }
-  const me = S.me;
-  app.innerHTML = `
-    <div class="logo"><span class="brand"><img src="/static/nbc-peacock.svg" alt=""><span class="nbc">NBC</span><span class="sep"></span><span>Fight Night</span></span></div>
-    <div class="bettor-card"><div class="muted" style="font-size:12px;font-weight:800">YOUR BETTOR NUMBER</div>
-      <div class="no mono">#${me.bettor_no}</div><div>${esc(me.name)}</div></div>
-    <form class="card" id="bankForm">
-      <h2>Link a bank</h2>
-      <p class="muted" style="margin:0">Mock accounts only. No real money moves. Any digits work.</p>
-      <label for="bank">Bank</label>
-      <select id="bank">${S.banks.map((b) => `<option>${esc(b)}</option>`).join("")}</select>
-      <label for="routing">Routing number (9 digits)</label>
-      <input id="routing" inputmode="numeric" maxlength="9" placeholder="021000021" required>
-      <label for="acct">Account number</label>
-      <input id="acct" inputmode="numeric" maxlength="17" placeholder="12345678" required>
-      <div class="linking hidden" id="linkSpin"><div class="spinner"></div>Verifying with your bank…</div>
-      <button class="btn block" id="linkBtn" style="margin-top:18px;background:var(--green)">Link account</button>
-      <button type="button" class="btn ghost block" id="fill" style="margin-top:8px;background:#eee;color:var(--ink)">Fill demo numbers</button>
-    </form>`;
-  document.getElementById("fill").onclick = () => {
-    document.getElementById("routing").value = "0" + String(Math.floor(1e7 + Math.random() * 9e7));
-    document.getElementById("acct").value = String(Math.floor(1e9 + Math.random() * 9e9));
-  };
-  document.getElementById("bankForm").onsubmit = (e) => {
-    e.preventDefault();
-    linking = true;
-    const msg = { type: "link_bank", bank: document.getElementById("bank").value,
-      routing: document.getElementById("routing").value, account: document.getElementById("acct").value };
-    renderBank();
-    setTimeout(() => sock.send(msg), 900); // a beat of fake "verification"
-  };
+  const b = document.getElementById("goBtn");
+  b.disabled = signingIn; b.textContent = signingIn ? "Signing in…" : "Sign in & join";
 }
 
 function waitingHTML(me) {
-  const next = S.markets.find((m) => m.status === "upcoming");
+  const teams = S.teams || [];
   return `
-    <div class="bettor-card">
-      <div class="muted" style="font-size:12px;font-weight:800">BETTOR</div>
-      <div class="no mono">#${me.bettor_no}</div><div>${esc(me.name)}</div>
-      <div class="row"><span>Linked bank<b>${esc(me.bank)} ••${esc(me.account_last4)}</b></span><span style="text-align:right">Balance<b class="mono">${money(me.balance)}</b></span></div>
-    </div>
-    <div class="big-wait"><div class="emoji">📺</div><h2>Eyes on the big screen</h2>
-      <p class="muted" style="margin:0">${next ? "Betting opens soon." : ""} Bet early: the sooner you lock in a correct call, the bigger your cut of the pot.</p></div>`;
+    <div class="card matchcard"><span class="kick">Live now · ${esc(S.title)}</span>
+      <div class="teams">${teams.map((tm) => `<span><i style="background:${tm.color}"></i>${esc(tm.name)}</span>`).join('<span class="muted" style="font-size:16px">vs</span>')}</div>
+      <div class="meta2"><span>Bettor<b>#${me.bettor_no}</b></span><span>Balance<b>${money(me.balance)}</b></span><span>Rank<b>${S.rank ? `${S.rank}/${S.n_players}` : "–"}</b></span></div></div>
+    <div class="wait"><div class="eq"><i></i><i></i><i></i><i></i></div><h2>Eyes on the big screen</h2>
+      <p class="muted" style="margin:0">Predictions open right before the big plays. Call it early: a correct early pick earns up to ${(1 + S.early_bonus).toFixed(0)}× weight.</p></div>`;
 }
 
 function betHTML(m, me, t) {
-  const left = Math.max(0, m.lock_at - t);
-  const span = m.lock_at - m.open_at;
-  const w = weightNow(m, t, S.early_bonus);
-  const chips = [10, 50, 100, "All"].map((v) => {
+  const left = Math.max(0, m.lock_at - t), span = m.lock_at - m.open_at, w = weightNow(m, t, S.early_bonus);
+  const chips = [25, 50, 100, "All"].map((v) => {
     const val = v === "All" ? me.balance : v;
-    const on = Math.abs(stake - val) < 0.001 ? "on" : "";
-    return `<button class="btn ghost ${on}" data-stake="${val}" ${val > me.balance || val < S.min_stake ? "disabled" : ""}>${v === "All" ? "All in" : "$" + v}</button>`;
+    return `<button class="btn ${Math.abs(stake - val) < 0.001 ? "on" : ""}" data-stake="${val}" ${val > me.balance || val < S.min_stake ? "disabled" : ""}>${v === "All" ? "All" : "$" + v}</button>`;
   }).join("");
   return `
-    <div class="q">${esc(m.question)}</div>
-    <div>
-      <div class="meta"><span>Early weight <span class="mono">${w.toFixed(2)}×</span></span><span class="mono">${Math.ceil(left)}s left</span></div>
-      <div class="meter" style="margin-top:6px"><div style="width:${(left / span) * 100}%"></div></div>
-    </div>
-    <div>
-      <div class="meta" style="margin-bottom:8px"><span>Stake</span><span class="mono">${money(Math.min(stake, me.balance))}</span></div>
-      <div class="chips">${chips}</div>
-    </div>
-    <div class="opts">${m.options.map((o, i) =>
-      `<button class="btn opt opt-${i % 4}" data-opt="${i}"><span class="shape">${SHAPES[i % 4]}</span><span>${esc(o)}</span></button>`).join("")}</div>
-    <p class="center muted" style="margin:0;font-size:13px">Pot so far ${money(m.pot)} from ${m.n_bets} bettor${m.n_bets === 1 ? "" : "s"}</p>`;
+    <span class="kick">Live prediction · picks open</span><h2>${esc(m.question)}</h2>
+    <div><div class="meter"><div style="width:${(left / span) * 100}%"></div></div>
+      <div class="meta" style="margin-top:6px"><span>Early bonus <span class="mono">${w.toFixed(2)}×</span></span><span class="mono">${Math.ceil(left)}s left</span></div></div>
+    <div><div class="meta" style="margin-bottom:6px"><span>Stake</span><span class="mono">${money(Math.min(stake, me.balance))}</span></div><div class="chips">${chips}</div></div>
+    <div class="opts">${m.options.map((o, i) => `<button class="opt" style="--c:${optColor(m, i)}" data-opt="${i}"><span>${esc(o)}</span></button>`).join("")}</div>
+    <p class="note">Pot so far ${money(m.pot)} from ${m.n_bets} pick${m.n_bets === 1 ? "" : "s"}</p>`;
 }
 
 function placedHTML(m, t) {
-  const b = m.my_bet;
-  if (!b) return `<div class="big-wait"><div class="emoji">🔒</div><h2>Betting closed</h2><p class="muted">You sat this one out. Next one soon.</p></div>`;
-  const locked = m.status === "locked";
+  const b = m.my_bet, locked = m.status === "locked";
+  if (!b) return `<div class="wait"><div class="eq"><i></i><i></i><i></i><i></i></div><h2>Picks locked</h2><p class="muted" style="margin:0">You sat this one out. Next one soon.</p></div>`;
   return `
-    <div class="big-wait">
-      <div class="emoji">${locked ? "🔒" : "✅"}</div>
-      <h2>${locked ? "Locked in. Watch!" : "Bet placed"}</h2>
-      <div class="btn opt opt-${b.option % 4}" style="cursor:default"><span class="shape">${SHAPES[b.option % 4]}</span><span>${esc(m.options[b.option])}</span></div>
-      <p style="font-weight:800;margin:4px 0">${money(b.stake)} at ${(1 + S.early_bonus * b.earliness).toFixed(2)}× early weight</p>
-      <p class="muted" style="margin:0">${locked ? `Pot ${money(m.pot)}. The answer drops on screen.` : `Locks in ${Math.ceil(Math.max(0, m.lock_at - t))}s`}</p>
-    </div>`;
+    <div class="slip"><span class="kick">Your pick</span>
+      <div class="big" style="--c:${optColor(m, b.option)}">${money(b.stake)} on ${esc(m.options[b.option])}</div>
+      <span class="mult">Called ${Math.round(b.earliness * 100)}% early → ${(1 + S.early_bonus * b.earliness).toFixed(2)}× weight</span></div>
+    <div class="wait"><div class="eq"><i></i><i></i><i></i><i></i></div>
+      <h2>${locked ? "Locked. Watch the play" : "You're in"}</h2>
+      <p class="muted" style="margin:0">${locked ? `Pot ${money(m.pot)}. The result drops on the big screen.` : `Picks lock in ${Math.ceil(Math.max(0, m.lock_at - t))}s`}</p></div>`;
 }
 
 function resultHTML(m) {
   const b = m.my_bet;
-  if (!b) return `<div class="result push"><h2>${esc(m.options[m.answer])}</h2><p style="margin:6px 0 0">You didn't bet on this one.</p></div>`;
-  const net = b.payout - b.stake;
-  const won = b.option === m.answer;
+  if (!b) return `<div class="result push"><span class="kick">Result</span><h2 style="margin-top:6px">${esc(m.options[m.answer])}</h2><p style="margin-top:6px">You didn't pick this one.</p></div>`;
+  const net = b.payout - b.stake, won = b.option === m.answer;
   const cls = won ? "win" : net === 0 ? "push" : "lose";
-  const head = won ? "Correct!" : net === 0 ? "Refunded" : "Not this time";
-  return `<div class="result ${cls}"><h2>${head}</h2>
-    <div class="amt mono">${net >= 0 ? "+" : "−"}${money(Math.abs(net))}</div>
-    <div style="font-weight:700">${esc(m.reveal_text)}</div></div>`;
+  return `<div class="result ${cls}"><span class="kick">${won ? "You called it" : net === 0 ? "Refunded" : "Not this time"}</span>
+    <div class="amt">${net >= 0 ? "+" : "−"}${money(Math.abs(Math.round(net * 100) / 100))}</div><p>${esc(m.reveal_text)}</p></div>`;
 }
 
 function leaderboardHTML(me) {
   const lb = S.leaderboard;
-  const rank = lb.findIndex((p) => p.id === me.id) + 1;
-  return `<div class="card lb"><div style="display:flex;justify-content:space-between;font-weight:900;margin-bottom:6px"><span>Leaderboard</span><span>You're #${rank || "?"}</span></div>
-    ${lb.slice(0, 5).map((p, i) => `<div class="${p.id === me.id ? "me" : ""}"><span>${i + 1}. ${esc(p.name)}</span><span class="mono">${money(p.balance)}</span></div>`).join("")}</div>`;
+  return `<div class="card lb"><div style="display:flex;justify-content:space-between;border:0;padding-top:0" class="cond"><b>Leaderboard</b><span>You're #${S.rank || "?"} of ${S.n_players}</span></div>
+    ${lb.slice(0, 5).map((p, i) => `<div class="${p.id === me.id ? "me" : ""}"><span>${i + 1}. #${p.bettor_no} ${esc(p.name)}</span><span>${money(Math.round(p.balance))}</span></div>`).join("")}</div>`;
 }
 
 app.addEventListener("click", (e) => {
@@ -251,7 +205,7 @@ app.addEventListener("click", (e) => {
   if (o) {
     const m = current();
     sock.send({ type: "bet", market: m.id, option: Number(o.dataset.opt), stake: Math.min(stake, S.me.balance) });
-    o.disabled = true;
+    app.querySelectorAll("[data-opt]").forEach((x) => (x.disabled = true));
   }
 });
 
