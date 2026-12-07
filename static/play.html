@@ -125,13 +125,14 @@ function renderJoin() {
       <form class="card" id="joinForm">
         <label for="pin" style="margin-top:0">Party code</label>
         <input id="pin" inputmode="numeric" autocomplete="off" maxlength="6" value="${esc(params.get("pin") || "")}" required>
-        <label for="name">Your fan name</label>
-        <div style="display:flex;gap:6px"><input id="name" maxlength="24" autocomplete="off" value="${esc(randomFan())}" required>
-          <button type="button" class="btn" id="reroll" title="New random name" style="padding:0 14px">🎲</button></div>
+        <label for="name">Pick your name</label>
+        <div style="display:flex;gap:6px"><input id="name" maxlength="24" autocomplete="nickname" placeholder="Type a name" required>
+          <button type="button" class="btn" id="reroll" title="Suggest a random name" style="padding:0 12px;white-space:nowrap">🎲 Random</button></div>
+        <p class="note" style="text-align:left;margin-top:6px">This is the name everyone sees on the big screen.</p>
         <button class="btn primary block" id="goBtn" style="margin-top:18px">Join the party</button>
         <p class="note" style="margin-top:10px">Free to play. Everyone starts with 1,000 points. Top fans win prizes from our sponsors.</p>
       </form>`;
-    if (!params.get("pin")) document.getElementById("pin").focus();
+    document.getElementById(params.get("pin") ? "name" : "pin").focus();
     document.getElementById("reroll").onclick = () => { document.getElementById("name").value = randomFan(); };
     document.getElementById("joinForm").onsubmit = (e) => {
       e.preventDefault();
@@ -162,7 +163,7 @@ function waitingHTML(me) {
   return `
     <div class="card matchcard"><span class="kick">Live now · ${esc(S.title)}</span>
       <div class="teams">${teams.map((tm) => `<span><i style="background:${tm.color}"></i>${esc(tm.name)}</span>`).join('<span class="muted" style="font-size:16px">vs</span>')}</div>
-      <div class="meta2"><span>Fan<b>#${me.bettor_no}</b></span><span>Points<b>${pts(me.balance)}</b></span><span>Rank<b>${S.rank ? `${S.rank}/${S.n_players}` : "–"}</b></span></div></div>
+      <div class="meta2"><span>Fan<b>${esc(me.name)}</b></span><span>Points<b>${pts(me.balance)}</b></span><span>Rank<b>${S.rank ? `${S.rank}/${S.n_players}` : "–"}</b></span></div></div>
     <div class="wait"><div class="eq"><i></i><i></i><i></i><i></i></div><h2>Eyes on the big screen</h2>
       <p class="muted" style="margin:0">Predictions open right before the big plays. Call it early: a correct early pick earns up to ${(1 + S.early_bonus).toFixed(0)}× weight.</p></div>
     ${prizesHTML()}`;
@@ -207,7 +208,7 @@ function resultHTML(m) {
 function leaderboardHTML(me) {
   const lb = S.leaderboard;
   return `<div class="card lb"><div style="display:flex;justify-content:space-between;border:0;padding-top:0" class="cond"><b>Leaderboard</b><span>You're #${S.rank || "?"} of ${S.n_players}</span></div>
-    ${lb.slice(0, 5).map((p, i) => `<div class="${p.id === me.id ? "me" : ""}"><span>${i + 1}. #${p.bettor_no} ${esc(p.name)}</span><span>${pts(Math.round(p.balance))}</span></div>`).join("")}</div>`;
+    ${lb.slice(0, 5).map((p, i) => `<div class="${p.id === me.id ? "me" : ""}"><span>${i + 1}. ${esc(p.name)}</span><span>${pts(Math.round(p.balance))}</span></div>`).join("")}</div>`;
 }
 
 app.addEventListener("click", (e) => {
