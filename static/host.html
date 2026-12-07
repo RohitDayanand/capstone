@@ -131,6 +131,44 @@
   .lbrow .bal { font-family: var(--mono); font-weight: 700; font-size: 20px; text-align: right; }
   .lbrow .chg { font-family: var(--mono); font-size: 15px; text-align: right; color: var(--nbc-green); }
   .lbrow .chg.neg { color: #ff6b8f; }
+
+  /* white & blue */
+  header .title { color: var(--blue); }
+  .joinbox { box-shadow: 0 6px 20px rgba(10,40,100,.12); }
+  .slab { background: #fff; }
+  .joinbox .n, .joinbox .n .lbl { color: #fff; }
+  .tv { box-shadow: 0 0 0 1px var(--line), 0 20px 50px -20px rgba(10,40,100,.35); }
+  .startcover { background: radial-gradient(circle, rgba(255,255,255,.9), rgba(234,241,252,.97)); color: var(--ink); }
+  .startcover .go { background: var(--blue); color: #fff; }
+  .bug { color: var(--ink); box-shadow: 0 .3em 1em rgba(0,0,0,.25); }
+  .bug .tm { background: var(--sky); }
+  .bug .live { color: #fff; }
+  .l3, .chyron { color: var(--ink); }
+  .strip { background: var(--blue); color: #fff; }
+  .strip.upcoming { background: var(--blue-dk); }
+  .strip.settled { background: var(--blue); }
+  .strip.spbox { background: #fff; color: var(--ink); }
+  .l3 .body { box-shadow: 0 .4em 1.4em rgba(0,0,0,.25); }
+  .timer .k { color: var(--blue); }
+  .timer .tr { background: var(--sky); }
+  .timer .tr i { background: var(--blue); }
+  .row { background: var(--sky); }
+  .rows.settled .row.win { background: rgba(10,76,194,.16); }
+  .tick { background: var(--blue); }
+  .chyron .tag { background: var(--blue); color: #fff; }
+  .chyron .txt small { color: var(--muted); }
+  .timeline { background: #dfe8f6; }
+  .seg.open { background: var(--blue); }
+  .seg.wait { background: #8fb4f0; }
+  .seg.done { filter: grayscale(.6) opacity(.5); }
+  .playhead { background: var(--blue-dk); box-shadow: none; }
+  .names { color: var(--ink); }
+  .overlay { background: rgba(245,248,253,.97); }
+  .board .hd { background: var(--blue); color: #fff; }
+  .board .hd small, .board .hd .spon, .board .hd .spon b { color: #fff; }
+  .lbrow { background: #fff; box-shadow: 0 2px 10px rgba(10,40,100,.08); }
+  .lbrow.r1 { border-left-color: var(--blue); }
+  .lbrow .chg { color: var(--blue); }
 </style>
 </head>
 <body>
@@ -160,7 +198,7 @@
       <span class="clock" id="clock">0:00 / 0:00</span>
       <button class="btn" id="ccBtn" title="Captions">CC</button>
     </div>
-    <div class="legend"><span><i style="background:var(--nbc-green)"></i>picks open</span><span><i style="background:var(--nbc-yellow)"></i>locked, waiting for the play</span><span>Click the strip to seek</span></div>
+    <div class="legend"><span><i style="background:var(--blue)"></i>picks open</span><span><i style="background:#8fb4f0"></i>locked, waiting for the play</span><span>Click the strip to seek</span></div>
     <div class="credit" id="credit"></div>
   </section>
 

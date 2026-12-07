@@ -127,3 +127,34 @@ button.opt:hover { background: rgba(255, 255, 255, 0.12); }
 /* "Presented by" sponsor tag */
 .spon { display: inline-flex; align-items: center; gap: 0.4em; font-family: var(--sans); font-size: 0.72em; font-weight: 600; letter-spacing: 0.04em; text-transform: none; color: var(--muted); }
 .spon b { font-family: var(--cond); font-weight: 800; font-size: 1.25em; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; border-left: 0.3em solid var(--sc); padding-left: 0.35em; }
+
+/* ---- White & blue theme (overrides the dark broadcast look above) ---- */
+:root {
+  --blue: #0a4cc2;
+  --blue-dk: #06307d;
+  --sky: #eaf1fc;
+  --bg: #f5f8fd;
+  --navy: var(--blue-dk);
+  --navy2: var(--blue);
+  --slab: rgba(255, 255, 255, 0.96);
+  --line: rgba(10, 40, 100, 0.14);
+  --ink: #0b1f44;
+  --muted: #5b6b8a;
+  --accent: var(--blue);
+  --good: var(--blue);
+  --peacock: linear-gradient(90deg, var(--blue-dk), var(--blue), #3d8bfd);
+  color-scheme: light;
+}
+body { background: linear-gradient(180deg, #ffffff 0, var(--bg) 60%); color: var(--ink); }
+.card { background: #fff; border-color: var(--line); box-shadow: 0 4px 16px rgba(10, 40, 100, 0.06); }
+.btn { background: #fff; color: var(--blue); border-color: var(--blue); }
+.btn:hover { background: var(--sky); }
+.btn.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+.btn.primary:hover { background: var(--blue-dk); border-color: var(--blue-dk); }
+.btn:focus-visible { outline-color: var(--blue); }
+input { background: var(--sky); color: var(--ink); border-bottom-color: var(--blue); }
+input:focus { border-bottom-color: var(--blue-dk); }
+.opt { background: #fff; color: var(--ink); border-color: var(--line); border-left-color: var(--c, var(--blue)); box-shadow: 0 2px 8px rgba(10, 40, 100, 0.06); }
+button.opt:hover { background: var(--sky); }
+.toast { background: var(--blue); color: #fff; }
+.spon b { color: var(--ink); }

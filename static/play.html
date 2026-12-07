@@ -57,6 +57,22 @@
   .note { font-size: 12px; color: var(--muted); text-align: center; margin: 0; }
   .spinner { width: 22px; height: 22px; border: 3px solid rgba(255,255,255,.2); border-top-color: var(--nbc-yellow); border-radius: 50%; animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* white & blue */
+  body { background: linear-gradient(180deg, #fff 0, var(--bg) 70%); }
+  .app .bal { background: var(--blue); color: #fff; }
+  .kick { color: var(--blue); }
+  .meta2 b { color: var(--ink); }
+  .meter { background: #dfe8f6; }
+  .meter > div { background: var(--blue); }
+  .eq i, .eq i:nth-child(3) { background: var(--blue); } .eq i:nth-child(2), .eq i:nth-child(4) { background: #6fa2f5; }
+  .slip { box-shadow: 0 4px 16px rgba(10,40,100,.1); border: 1px solid var(--line); border-top: 4px solid var(--blue); border-image: none; }
+  .slip .mult { background: var(--blue); }
+  .result { color: #fff; }
+  .result.push { background: var(--sky); color: var(--ink); }
+  .result.push .kick { color: var(--blue); }
+  .lb div.me { color: var(--blue); }
+  .spinner { border-color: #dfe8f6; border-top-color: var(--blue); }
 </style>
 </head>
 <body>
@@ -147,7 +163,7 @@ function randomFan() {
   const r = (x) => x[Math.floor(Math.random() * x.length)];
   return `${r(first)} ${r(last)}`;
 }
-const S0sponsor = () => `<p class="note" style="margin-top:8px">Presented by <b style="color:#fff">Dunkin&rsquo;</b></p>`;
+const S0sponsor = () => `<p class="note" style="margin-top:8px">Presented by <b style="color:var(--ink)">Dunkin&rsquo;</b></p>`;
 
 // What a correct call is worth if you lock it in at time t.
 const worth = (m, t) => Math.round(S.base_points * weightNow(m, t, S.early_bonus));
@@ -162,7 +178,7 @@ function waitingHTML(me) {
 function betHTML(m, t) {
   const left = Math.max(0, m.lock_at - t), span = m.lock_at - m.open_at;
   return `
-    ${m.sponsor ? `<p class="note" style="text-align:left;margin:0">Presented by <b style="color:#fff">${esc(m.sponsor.name)}</b></p>` : ""}
+    ${m.sponsor ? `<p class="note" style="text-align:left;margin:0">Presented by <b style="color:var(--ink)">${esc(m.sponsor.name)}</b></p>` : ""}
     <h2>${esc(m.question)}</h2>
     <div class="opts">${m.options.map((o, i) => `<button class="opt" style="--c:${optColor(m, i)}" data-opt="${i}"><span>${esc(o)}</span></button>`).join("")}</div>
     <div><div class="meter"><div style="width:${(left / span) * 100}%"></div></div>
