@@ -1,5 +1,5 @@
 {
-  "title": "No. 1 Miami at No. 11 Notre Dame · Notre Dame Stadium",
+  "title": "No. 1 Miami at No. 11 Notre Dame \u00b7 Notre Dame Stadium",
   "short_title": "College Football",
   "teams": [
     {
@@ -15,7 +15,7 @@
   ],
   "youtube_id": "TBVPzx6iB14",
   "captions_url": "/static/captions-mia-nd.json",
-  "video_credit": "Highlights: NBC Sports official YouTube channel (Nov 7, 2026), streamed through the YouTube embed player. Captions: YouTube automatic transcription of the broadcast call.",
+  "video_credit": "Highlights: NBC Sports official YouTube channel (Nov 7, 2026), cut to a 2:54 demo reel. Captions: YouTube automatic transcription of the broadcast call.",
   "markets": [
     {
       "id": "opening",
@@ -107,7 +107,7 @@
     },
     {
       "id": "answer",
-      "question": "Miami trails 24–3. Do the Hurricanes answer with a touchdown on this drive?",
+      "question": "Miami trails 24\u20133. Do the Hurricanes answer with a touchdown on this drive?",
       "options": [
         "Yes, touchdown",
         "No"
@@ -152,5 +152,19 @@
     "name": "Dunkin'",
     "color": "#ff671f"
   },
-  "starting_points": 0
+  "starting_points": 0,
+  "reel": [
+    [
+      44,
+      133
+    ],
+    [
+      254,
+      295
+    ],
+    [
+      666,
+      710
+    ]
+  ]
 }

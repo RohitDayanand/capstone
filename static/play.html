@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>NBC Sports Watch Party</title>
-<link rel="icon" href="/static/nbc-peacock.svg">
+<link rel="icon" href="/static/nbc-peacock.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/style.css">
@@ -54,6 +54,13 @@
   .lb div:first-of-type { border-top: 0; }
   .lb div span:last-child { font-family: var(--mono); }
   .lb div.me { color: var(--nbc-yellow); font-weight: 800; }
+  .bysp h3 { margin: 0 0 4px; font-family: var(--cond); font-weight: 800; font-size: 16px; text-transform: uppercase; letter-spacing: .08em; display: flex; justify-content: space-between; }
+  .bysp .r { display: grid; grid-template-columns: 6px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; font-weight: 600; }
+  .bysp .r:first-of-type { border-top: 0; }
+  .bysp .r > i { align-self: stretch; border-radius: 2px; }
+  .bysp .r small { display: block; color: var(--muted); font-size: 12px; }
+  .bysp .r .p { font-family: var(--mono); font-weight: 700; }
+  .bysp .r.zero .p { color: var(--muted); }
   .note { font-size: 12px; color: var(--muted); text-align: center; margin: 0; }
   .spinner { width: 22px; height: 22px; border: 3px solid rgba(255,255,255,.2); border-top-color: var(--nbc-yellow); border-radius: 50%; animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -123,17 +130,17 @@ function render(force) {
   if (!force && sig === lastSig) return;
   lastSig = sig;
 
-  const head = `<div class="app"><span class="brand"><img src="/static/nbc-peacock.svg" alt=""><span>Watch Party</span></span><span class="bal">${pts(me.balance)}</span></div>`;
-  if (!m) return (app.innerHTML = head + waitingHTML(me));
+  const head = `<div class="app"><span class="brand"><img src="/static/nbc-peacock.png" alt=""><span>Watch Party</span></span><span class="bal">${pts(me.balance)}</span></div>`;
+  if (!m) return (app.innerHTML = head + waitingHTML(me) + sponsorHTML());
   if (m.status === "open" && !m.my_bet) return (app.innerHTML = head + betHTML(m, t));
   if (m.status === "open" || m.status === "locked") return (app.innerHTML = head + placedHTML(m, t));
-  app.innerHTML = head + resultHTML(m) + rankHTML(me);
+  app.innerHTML = head + resultHTML(m) + rankHTML(me) + sponsorHTML();
 }
 
 function renderJoin() {
   if (!document.getElementById("joinForm")) {
     app.innerHTML = `
-      <div class="hero"><img src="/static/nbc-peacock.svg" alt="NBC"><h1>NBC Sports<br>Watch Party</h1><p>Call the big plays live. Free to play.</p>${S0sponsor()}</div>
+      <div class="hero"><img src="/static/nbc-peacock.png" alt="NBC"><h1>NBC Sports<br>Watch Party</h1><p>Call the big plays live. Free to play.</p>${S0sponsor()}</div>
       <form class="card" id="joinForm">
         <label for="pin" style="margin-top:0">Party code</label>
         <input id="pin" inputmode="numeric" autocomplete="off" maxlength="6" value="${esc(params.get("pin") || "")}" required>
@@ -163,12 +170,24 @@ function randomFan() {
   const r = (x) => x[Math.floor(Math.random() * x.length)];
   return `${r(first)} ${r(last)}`;
 }
-const S0sponsor = () => `<p class="note" style="margin-top:8px">Presented by <b style="color:var(--ink)">Dunkin&rsquo;</b></p>`;
+const S0sponsor = () => `<p class="note" style="margin-top:8px">Presented by <b style="color:#ff671f">Dunkin&rsquo;</b></p>`;
+
+// Points earned per sponsor, so fans (and sponsors) can see who they racked up points with.
+function sponsorHTML() {
+  const rows = S.by_sponsor || [];
+  if (!rows.length) return "";
+  const status = (r) => r.settled === 0 ? (r.picks ? "Pick in, waiting on the play" : "Coming up")
+    : `${r.correct} of ${r.settled} called right`;
+  return `<div class="card bysp"><h3><span>Your points by sponsor</span></h3>
+    ${rows.map((r) => `<div class="r${r.points ? "" : " zero"}"><i style="background:${r.color}"></i><span>${esc(r.name)}<small>${status(r)}</small></span><span class="p">${pts(r.points)}</span></div>`).join("")}</div>`;
+}
 
 // What a correct call is worth if you lock it in at time t.
 const worth = (m, t) => Math.round(S.base_points * weightNow(m, t, S.early_bonus));
 
 function waitingHTML(me) {
+  if (S.markets.length && S.markets.every((x) => x.status === "settled"))
+    return `<div class="result win" style="background:var(--blue)"><span class="kick">Final</span><div class="amt">${pts(me.balance)}</div><p>${S.rank ? `You finished #${S.rank} of ${S.n_players}` : ""}</p></div>`;
   return `
     <div class="wait"><div class="eq"><i></i><i></i><i></i><i></i></div><h2>Eyes on the big screen</h2>
       <p class="muted" style="margin:0">Picks are free. Call it right to earn points; the earlier you call it, the more you get.</p>

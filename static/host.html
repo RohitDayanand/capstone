@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NBC Sports Watch Party · Host</title>
-<link rel="icon" href="/static/nbc-peacock.svg">
+<link rel="icon" href="/static/nbc-peacock.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/style.css">
@@ -57,6 +57,19 @@
 
   .l3 { position: absolute; left: 3%; right: 3%; bottom: 4%; animation: rise .45s cubic-bezier(.2,.9,.3,1) both; }
   @keyframes rise { from { transform: translateY(30%); opacity: 0; } }
+  /* Join slate: burned into the opening seconds of the stream, so the room can scan in. */
+  .joinslate { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .6s; font-size: 1.5cqw; background: linear-gradient(90deg, rgba(5,14,40,.78), rgba(5,14,40,.35)); }
+  .joinslate.on { opacity: 1; }
+  .joinslate .card2 { display: flex; align-items: center; gap: 1.6em; background: #fff; color: var(--ink); padding: 1.4em 1.8em; border-top: .35em solid var(--blue); box-shadow: 0 1em 3em rgba(0,0,0,.45); }
+  .joinslate .k { font-size: .8em; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--blue); }
+  .joinslate h2 { font-family: var(--cond); font-weight: 800; font-size: 2.8em; line-height: .95; text-transform: uppercase; margin: .15em 0 .3em; }
+  .joinslate .u { font-family: var(--cond); font-weight: 700; font-size: 1.6em; }
+  .joinslate .pc { margin-top: .5em; font-size: .85em; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+  .joinslate .pc b { display: block; font-family: var(--mono); font-size: 2.3em; color: var(--ink); letter-spacing: .08em; }
+  .joinslate .sp { margin-top: .6em; font-size: .85em; font-weight: 600; color: var(--muted); }
+  .joinslate .sp b { color: #ff671f; }
+  #slateQr { line-height: 0; }
+  #slateQr img, #slateQr canvas { width: 11em; height: 11em; }
   .ov.still .l3, .ov.still .chyron { animation: none; }
   .strip { display: inline-flex; align-items: center; gap: .6em; background: #fff; color: var(--ink); font-family: var(--cond); font-weight: 800; text-transform: uppercase; letter-spacing: .1em; font-size: .85em; padding: .3em .8em; }
   .strip img { height: 1.2em; }
@@ -114,6 +127,16 @@
   .lbr .bal { font-family: var(--mono); }
   .prize { font-size: 13px; font-weight: 600; padding: 6px 0; border-top: 1px solid var(--line); }
   .prize:first-of-type { border-top: 0; }
+  .spr { display: grid; grid-template-columns: 6px 1fr auto; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; font-weight: 600; }
+  .spr:first-child { border-top: 0; }
+  .spr > i { align-self: stretch; border-radius: 2px; }
+  .spr small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 600; }
+  .spr .bal { font-family: var(--mono); }
+  .spboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px; margin-top: 10px; }
+  .spboard > div { background: #fff; padding: 10px 14px; border-top: 4px solid var(--sc); box-shadow: 0 2px 10px rgba(10,40,100,.08); }
+  .spboard .k { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .spboard b { display: block; font-family: var(--cond); font-weight: 800; font-size: 22px; text-transform: uppercase; }
+  .spboard .m { font-family: var(--mono); font-size: 15px; }
   .names { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; font-weight: 600; color: #d8dcea; }
   .names .off { opacity: .4; }
   .names i { font-style: normal; font-family: var(--mono); color: var(--muted); margin-right: 3px; }
@@ -173,7 +196,7 @@
 </head>
 <body>
 <header>
-  <span class="brand"><img src="/static/nbc-peacock.svg" alt="NBC"><span>NBC Sports</span><span class="sep"></span><span>Watch Party</span></span>
+  <span class="brand"><img src="/static/nbc-peacock.png" alt="NBC"><span>NBC Sports</span><span class="sep"></span><span>Watch Party</span></span>
   <span class="title" id="title"></span>
   <div class="joinbox">
     <div class="slab" style="flex-direction:row;align-items:center"><div id="qr" class="hidden"></div><div><span class="lbl">Scan or visit</span><span class="url" id="joinUrl">…</span></div></div>
@@ -189,6 +212,11 @@
       <div id="yt"></div>
       <div class="ov" id="ov"></div>
       <div class="ov" id="ccLayer"></div>
+      <div class="joinslate" id="slate"><div class="card2"><div id="slateQr"></div><div>
+        <span class="k">Scan to play · free</span><h2>Join the<br>Watch Party</h2>
+        <div class="u" id="slateUrl"></div>
+        <div class="pc">Party code<b id="slatePin"></b></div>
+        <div class="sp" id="slateSp"></div></div></div></div>
       <div class="startcover" id="cover"><div><div class="big">Watch the game.<br><em>Call the moment.</em></div>
         <p>Phones join with the party code. Start the stream when the room is ready.</p><span class="go">▶ Start the stream</span></div></div>
     </div>
@@ -204,14 +232,16 @@
 
   <aside class="rail">
     <div class="card"><h3><span>Leaderboard</span><span class="muted" id="lbN"></span></h3><div id="lbMini"><span class="muted">No players yet.</span></div></div>
+    <div class="card"><h3><span>Points by sponsor</span></h3><div id="spMini"></div></div>
     <div class="card"><h3><span>In the room</span></h3><div class="names" id="players"><span class="muted">Share the party code.</span></div></div>
     <div style="display:flex;gap:8px"><button class="btn" id="lbBtn" style="flex:1">Leaderboard</button><button class="btn" id="resetBtn" style="flex:1">Restart</button></div>
   </aside>
 </main>
 
 <div class="overlay hidden" id="overlay"><div class="board">
-  <div class="hd"><img src="/static/nbc-peacock.svg" alt=""><span id="lbTitle">Leaderboard</span><small id="lbSub"></small></div>
+  <div class="hd"><img src="/static/nbc-peacock.png" alt=""><span id="lbTitle">Leaderboard</span><small id="lbSub"></small></div>
   <div id="lbRows"></div>
+  <div class="spboard" id="spBoard"></div>
   <div style="text-align:center;margin-top:12px"><button class="btn" id="lbClose">Back to the game</button></div>
 </div></div>
 
@@ -221,21 +251,60 @@ const key = new URLSearchParams(location.search).get("key") || "";
 let S = null, lastQrUrl = null, finalShown = false, ccOn = true;
 
 // ---------- Player adapter: YouTube embed, or a plain <video> for direct files ----------
-const P = { ready: false, t: () => 0, dur: () => 0, playing: () => false, play() {}, pause() {}, seek() {} };
+// P speaks game time. With a highlight reel, game time is reel time: the cuts in game.reel
+// play back to back, and P maps reel seconds to and from the source video (P.src()).
+const R = { ready: false, t: () => 0, dur: () => 0, playing: () => false, play() {}, pause() {}, seek() {} };
+const P = {
+  get ready() { return R.ready; },
+  src: () => R.t(),
+  t: () => R.t(), dur: () => R.dur(), playing: () => R.playing(),
+  play: () => R.play(), pause: () => R.pause(), seek: (t) => R.seek(t),
+};
+function useReel(reel) {
+  // Track the current cut explicitly: YouTube can report a stale playhead mid-seek, so the
+  // reel position is clamped inside the current cut and only moves forward on its own.
+  const offs = []; let len = 0;
+  for (const [f, t] of reel) { offs.push(len); len += t - f; }
+  let seg = 0, jumpedAt = 0, lastIn = 0;
+  const segAt = (r) => { let i = 0; while (i + 1 < reel.length && r >= offs[i + 1]) i++; return i; };
+  const inSeg = () => Math.min(reel[seg][1] - reel[seg][0], Math.max(0, R.t() - reel[seg][0]));
+  const goto = (r) => {
+    r = Math.max(0, Math.min(r, len - 0.5));
+    seg = segAt(r); jumpedAt = performance.now();
+    R.seek(reel[seg][0] + (r - offs[seg]));
+  };
+  Object.assign(P, {
+    t: () => offs[seg] + inSeg(), dur: () => len,
+    seek: goto,
+    play: () => { if (P.t() >= len - 0.5 || R.t() < reel[0][0] - 1) goto(0); R.play(); },
+  });
+  setInterval(() => {
+    if (!R.playing() || performance.now() - jumpedAt < 1500) return;
+    const s = R.t(), [f, t] = reel[seg];
+    if (s >= t) {
+      if (seg + 1 < reel.length) { seg++; jumpedAt = performance.now(); R.seek(reel[seg][0]); }
+      else { R.pause(); sendClock(); }
+    } else if (s < f - 1) {
+      // Player drifted out of the cut (e.g. a seek that didn't take): put it back where it was.
+      jumpedAt = performance.now(); R.seek(f + lastIn);
+    } else lastIn = inSeg();
+  }, 100);
+}
 function setupPlayer(game) {
-  if (P.init) return; P.init = true;
+  if (R.init) return; R.init = true;
+  if (game.reel && game.reel.length) useReel(game.reel);
   if (game.youtube_id) {
     window.onYouTubeIframeAPIReady = () => {
       const yt = new YT.Player("yt", {
         videoId: game.youtube_id,
-        playerVars: { controls: 0, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, disablekb: 1, cc_load_policy: 0, fs: 0 },
+        playerVars: { start: game.reel && game.reel.length ? game.reel[0][0] : 0, controls: 0, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, disablekb: 1, cc_load_policy: 0, fs: 0 },
         events: {
-          onReady: () => { P.ready = true; try { yt.unloadModule("captions"); } catch {} sendClock(true); },
+          onReady: () => { R.ready = true; try { yt.unloadModule("captions"); } catch {} sendClock(true); },
           onApiChange: () => { try { yt.unloadModule("captions"); } catch {} }, // our own captions replace YouTube's
           onStateChange: (e) => { if (e.data === 1) { try { yt.unloadModule("captions"); yt.unloadModule("cc"); } catch {} } sendClock(); },
         },
       });
-      Object.assign(P, {
+      Object.assign(R, {
         t: () => (yt.getCurrentTime ? yt.getCurrentTime() : 0),
         dur: () => (yt.getDuration ? yt.getDuration() : 0),
         playing: () => yt.getPlayerState && yt.getPlayerState() === 1, // 1 = playing; buffering doesn't count
@@ -251,8 +320,8 @@ function setupPlayer(game) {
     document.getElementById("yt").replaceWith(v);
     ["play", "playing", "pause", "waiting", "stalled", "ended"].forEach((e) => v.addEventListener(e, () => sendClock()));
     v.addEventListener("seeked", () => sendClock(true));
-    v.addEventListener("loadeddata", () => { P.ready = true; });
-    Object.assign(P, {
+    v.addEventListener("loadeddata", () => { R.ready = true; });
+    Object.assign(R, {
       t: () => v.currentTime || 0, dur: () => v.duration || 0,
       playing: () => !v.paused && !v.ended && v.readyState >= 3,
       play: () => v.play(), pause: () => v.pause(), seek: (t) => { v.currentTime = t; },
@@ -307,7 +376,12 @@ function render() {
     qr.innerHTML = "";
     new QRCode(qr, { text: url, width: 140, height: 140 });
     qr.classList.remove("hidden");
+    const sq = document.getElementById("slateQr"); sq.innerHTML = "";
+    new QRCode(sq, { text: url, width: 320, height: 320 });
   }
+  document.getElementById("slateUrl").textContent = url.replace(/^https?:\/\//, "").replace(/\?pin=\d+$/, "");
+  document.getElementById("slatePin").textContent = S.pin.slice(0, 3) + " " + S.pin.slice(3);
+  document.getElementById("slateSp").innerHTML = S.game.presenting_sponsor ? `Presented by <b>${esc(S.game.presenting_sponsor.name)}</b>` : "";
   document.getElementById("nPlayers").textContent = S.players.length;
   document.getElementById("players").innerHTML = S.players.length
     ? S.players.map((p) => `<span class="${p.online ? "" : "off"}">${esc(p.name)}</span>`).join("")
@@ -317,6 +391,9 @@ function render() {
   document.getElementById("lbMini").innerHTML = S.leaderboard.slice(0, 6).map((p, i) =>
     `<div class="lbr"><span class="rk">${i + 1}</span><span>${esc(p.name)}</span><span class="bal">${pts(Math.round(p.balance))}</span></div>`).join("")
     || '<span class="muted">No players yet.</span>';
+
+  document.getElementById("spMini").innerHTML = (S.sponsors || []).map((sp) =>
+    `<div class="spr"><i style="background:${sp.color}"></i><span>${esc(sp.name)}<small>${sp.top ? `Top fan: ${esc(sp.top.name)}` : `${sp.picks} pick${sp.picks === 1 ? "" : "s"}`}</small></span><span class="bal">${pts(sp.points)}</span></div>`).join("");
 
   if (!finalShown && S.markets.length && S.markets.every((m) => m.status === "settled")) {
     finalShown = true;
@@ -357,9 +434,13 @@ function frame() {
   document.getElementById("playhead").style.left = `${(t / dur) * 100}%`;
   document.getElementById("clock").textContent = `${fmtTime(t)} / ${fmtTime(dur)}`;
 
+  // Join slate over the opening of the stream, until the first prediction is about to open.
+  const firstOpen = Math.min(...S.markets.map((x) => x.open_at));
+  document.getElementById("slate").classList.toggle("on", t < firstOpen - 2 && document.getElementById("cover").classList.contains("hidden"));
+
   const m = focusMarket(t);
   const teams = S.game.teams || [];
-  const bug = `<div class="bug"><span class="net"><img src="/static/nbc-peacock.svg" alt=""></span><span class="ev">${esc(S.game.short_title || "")}</span>
+  const bug = `<div class="bug"><span class="net"><img src="/static/nbc-peacock.png" alt=""></span><span class="ev">${esc(S.game.short_title || "")}</span>
     ${teams.map((tm) => `<span class="tm"><i style="background:${tm.color}"></i>${esc(tm.abbr)}</span>`).join("")}<span class="live"><i class="dot"></i>Live</span></div>`;
   let html = bug, sig = "bug";
   if (m) {
@@ -375,7 +456,7 @@ function frame() {
       const pct = n ? Math.round(counts[i] / n * 100) : 0;
       return `<div class="row ${i === m.answer ? "win" : "lose"}" style="--c:${optColor(m, i)}"><div class="bar" style="width:${pct}%"></div><span class="nm">${esc(o)}</span>${st === "settled" && i === m.answer ? '<span class="tick">✓ Correct</span>' : ""}<span class="pct">${pct}%</span><span class="amt">${counts[i]} pick${counts[i] === 1 ? "" : "s"}</span></div>`;
     }).join("")}</div>`;
-    html += `<div class="l3"><span class="strip ${st}"><img src="/static/nbc-peacock.svg" alt="">${strip}</span>${m.sponsor ? `<span class="strip spbox">${sponsorTag(m.sponsor)}</span>` : ""}<div class="body"><div class="q">${esc(m.question)}</div><div class="pot"><small>Picks</small><b>${m.n_bets}</b></div>${timer}${rows}</div></div>`;
+    html += `<div class="l3"><span class="strip ${st}"><img src="/static/nbc-peacock.png" alt="">${strip}</span>${m.sponsor ? `<span class="strip spbox">${sponsorTag(m.sponsor)}</span>` : ""}<div class="body"><div class="q">${esc(m.question)}</div><div class="pot"><small>Picks</small><b>${m.n_bets}</b></div>${timer}${rows}</div></div>`;
     if (st === "settled") {
       const winners = (m.results || []).filter((r) => r.option === m.answer);
       const best = winners.slice().sort((a, b) => b.earliness - a.earliness)[0];
@@ -389,7 +470,7 @@ function frame() {
   }
 
   // Captions, lifted above the lower third when one is showing.
-  const lines = ccOn ? captionAt(t, 2) : [];
+  const lines = ccOn ? captionAt(P.src(), 2) : [];
   const cs = lines.join("|") + !!m;
   if (cs !== ccSig) {
     ccSig = cs;
@@ -410,6 +491,8 @@ function fillLeaderboard() {
     const d = p.balance - start;
     return `<div class="lbrow${i === 0 ? " r1" : ""}" style="animation-delay:${i * 0.06}s"><span class="rk">${i + 1}</span><span class="who">${esc(p.name)}</span><span class="bal">${pts(Math.round(p.balance * 100) / 100)}</span><span class="chg${d < 0 ? " neg" : ""}">${d >= 0 ? "+" : "−"}${pts(Math.round(Math.abs(d)))}</span></div>`;
   }).join("") || '<p class="muted" style="text-align:center">No players yet.</p>';
+  document.getElementById("spBoard").innerHTML = (S.sponsors || []).map((sp) =>
+    `<div style="--sc:${sp.color}"><span class="k">Presented by</span><b>${esc(sp.name)}</b><span class="m">${pts(sp.points)} awarded</span><br><span class="k">${sp.top ? `Top fan · ${esc(sp.top.name)}` : "No winners yet"}</span></div>`).join("");
 }
 </script>
 </body>

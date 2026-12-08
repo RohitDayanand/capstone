@@ -29,6 +29,28 @@ GAME = json.loads((ROOT / os.environ.get("GAME_FILE", "game.json")).read_text())
 HOST_KEY = os.environ.get("HOST_KEY") or secrets.token_urlsafe(6)
 PUBLIC_URL = os.environ.get("PUBLIC_URL", "").rstrip("/")
 
+# Highlight reel: GAME["reel"] lists [from, to] cuts of the source video, played back to back.
+# The game clock then runs in reel seconds; markets outside the cut are dropped. FULL_GAME=1 plays it all.
+REEL = None if os.environ.get("FULL_GAME") else GAME.get("reel")
+
+
+def source_to_reel(s: float) -> float | None:
+    off = 0.0
+    for a, b in REEL:
+        if a <= s <= b:
+            return off + (s - a)
+        off += b - a
+    return None
+
+
+if REEL:
+    kept = []
+    for m in GAME["markets"]:
+        ts = [source_to_reel(m[k]) for k in ("open_at", "lock_at", "reveal_at")]
+        if None not in ts:
+            kept.append({**m, "open_at": ts[0], "lock_at": ts[1], "reveal_at": ts[2]})
+    GAME["markets"] = kept
+
 # A correct call earns BASE_POINTS x (1 + EARLY_BONUS x earliness): 100 at the buzzer, 300 the moment picks open.
 BASE_POINTS = 100
 EARLY_BONUS = 2.0
@@ -183,6 +205,40 @@ class Game:
                 }
         return v
 
+    def sponsor_points(self, p: Player):
+        """One player's points broken down by the sponsor of each prediction, in game order."""
+        out: dict[str, dict] = {}
+        for m in GAME["markets"]:
+            sp = m.get("sponsor") or {"name": "NBC Sports", "color": "#0a4cc2"}
+            e = out.setdefault(sp["name"], {"name": sp["name"], "color": sp.get("color"), "points": 0, "picks": 0, "correct": 0, "settled": 0, "total": 0})
+            e["total"] += 1
+            b = next((b for b in self.bets[m["id"]] if b.player_id == p.id), None)
+            if b:
+                e["picks"] += 1
+            if self.status[m["id"]] == "settled":
+                e["settled"] += 1
+                if b and b.payout:
+                    e["points"] += b.payout
+                    e["correct"] += 1
+        return list(out.values())
+
+    def sponsor_totals(self):
+        """Host view: points each sponsor handed out, and its top fan."""
+        out: dict[str, dict] = {}
+        for m in GAME["markets"]:
+            sp = m.get("sponsor") or {"name": "NBC Sports", "color": "#0a4cc2"}
+            e = out.setdefault(sp["name"], {"name": sp["name"], "color": sp.get("color"), "points": 0, "picks": 0, "by_player": {}})
+            for b in self.bets[m["id"]]:
+                e["picks"] += 1
+                if b.payout:
+                    e["points"] += b.payout
+                    e["by_player"][b.player_id] = e["by_player"].get(b.player_id, 0) + b.payout
+        for e in out.values():
+            bp = e.pop("by_player")
+            top = max(bp, key=bp.get) if bp else None
+            e["top"] = {"name": self.players[top].name, "points": bp[top]} if top in self.players else None
+        return list(out.values())
+
     def leaderboard(self):
         ps = sorted(self.players.values(), key=lambda p: p.balance, reverse=True)
         return [p.public() for p in ps]
@@ -195,12 +251,14 @@ class Game:
             "playing": self.playing,
             "game": {
                 **{k: GAME.get(k) for k in ("title", "short_title", "teams", "youtube_id", "captions_url", "video_credit", "starting_points", "presenting_sponsor")},
+                "reel": REEL,
                 "video_url": "/media/fight.webm" if LOCAL_VIDEO.exists() else GAME.get("video_url"),
             },
             "early_bonus": EARLY_BONUS,
             "base_points": BASE_POINTS,
             "markets": [self.market_view(m, host=True) for m in GAME["markets"]],
             "players": [p.public() for p in self.players.values()],
+            "sponsors": self.sponsor_totals(),
             "leaderboard": lb if lb is not None else self.leaderboard(),
             "join_url": join_url(self.pin),
         }
@@ -220,6 +278,7 @@ class Game:
             "rank": next((i + 1 for i, x in enumerate(lb or []) if x["id"] == p.id), None),
             "n_players": len(self.players),
             "markets": [self.market_view(m, for_player=p) for m in GAME["markets"]],
+            "by_sponsor": self.sponsor_points(p),
             "leaderboard": (lb if lb is not None else self.leaderboard())[:10],
         }
 
