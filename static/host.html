@@ -70,6 +70,7 @@
   .joinslate .sp b { color: #ff671f; }
   #slateQr { line-height: 0; }
   #slateQr img, #slateQr canvas { width: 11em; height: 11em; }
+  .l3.mini { top: 4%; bottom: auto; left: auto; right: 3%; font-size: .8em; }
   .ov.still .l3, .ov.still .chyron { animation: none; }
   .strip { display: inline-flex; align-items: center; gap: .6em; background: #fff; color: var(--ink); font-family: var(--cond); font-weight: 800; text-transform: uppercase; letter-spacing: .1em; font-size: .85em; padding: .3em .8em; }
   .strip img { height: 1.2em; }
@@ -456,6 +457,12 @@ function frame() {
       const pct = n ? Math.round(counts[i] / n * 100) : 0;
       return `<div class="row ${i === m.answer ? "win" : "lose"}" style="--c:${optColor(m, i)}"><div class="bar" style="width:${pct}%"></div><span class="nm">${esc(o)}</span>${st === "settled" && i === m.answer ? '<span class="tick">✓ Correct</span>' : ""}<span class="pct">${pct}%</span><span class="amt">${counts[i]} pick${counts[i] === 1 ? "" : "s"}</span></div>`;
     }).join("")}</div>`;
+    // Full banner only while fans can pick (and for the result). While the play is live
+    // (picks locked) or about to open, shrink to a small tag so the field stays visible.
+    if (st === "locked" || st === "upcoming") {
+      const tag = st === "locked" ? `Picks locked · ${m.n_bets} pick${m.n_bets === 1 ? "" : "s"} in` : strip;
+      html += `<div class="l3 mini"><span class="strip ${st}"><img src="/static/nbc-peacock.png" alt="">${tag}</span>${m.sponsor ? `<span class="strip spbox">${sponsorTag(m.sponsor)}</span>` : ""}</div>`;
+    } else
     html += `<div class="l3"><span class="strip ${st}"><img src="/static/nbc-peacock.png" alt="">${strip}</span>${m.sponsor ? `<span class="strip spbox">${sponsorTag(m.sponsor)}</span>` : ""}<div class="body"><div class="q">${esc(m.question)}</div><div class="pot"><small>Picks</small><b>${m.n_bets}</b></div>${timer}${rows}</div></div>`;
     if (st === "settled") {
       const winners = (m.results || []).filter((r) => r.option === m.answer);
@@ -471,10 +478,11 @@ function frame() {
 
   // Captions, lifted above the lower third when one is showing.
   const lines = ccOn ? captionAt(P.src(), 2) : [];
-  const cs = lines.join("|") + !!m;
+  const full = !!m && m.status !== "locked" && m.status !== "upcoming";
+  const cs = lines.join("|") + full;
   if (cs !== ccSig) {
     ccSig = cs;
-    ccLayer.innerHTML = lines.length ? `<div class="cc${m ? " up" : ""}"><span class="tag">CC</span>${lines.map((l) => `<span>${esc(l)}</span>`).join("<br>")}</div>` : "";
+    ccLayer.innerHTML = lines.length ? `<div class="cc${full ? " up" : ""}"><span class="tag">CC</span>${lines.map((l) => `<span>${esc(l)}</span>`).join("<br>")}</div>` : "";
   }
 }
 requestAnimationFrame(frame);
